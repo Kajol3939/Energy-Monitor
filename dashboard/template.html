@@ -593,6 +593,10 @@ function findRelatedCoverage() {
   if (matchedArticleCount === articles.size) return;
   matchedArticleCount = articles.size;
   coverageByArticle = new Map();
+  // The current GitHub edition is authoritative. Browser heuristics are only
+  // a compatibility fallback for legacy editions and user-imported articles.
+  const authoritative = editionCoverage.groupingVersion >= 2;
+  const backendURLs = new Set(authoritative ? starter.map(r => importerURL(r[2])?.href).filter(Boolean) : []);
   const byDay = new Map(), frequencies = new Map();
   for (const item of articles.values()) {
     if (item.retiredFromArchive) continue;
@@ -630,7 +634,9 @@ function findRelatedCoverage() {
     if (x && y) distinctPairs.add(pairKey(x,y));
   }
   const mustSeparate = (a,b) => isFollowUpPair(a,b) || distinctPairs.has(pairKey(a.url,b.url));
-  const merge = (left,right) => {
+  const merge = (left,right,backendReviewed=false) => {
+    if (!backendReviewed && authoritative && left.some(x=>backendURLs.has(x.url)) &&
+        right.some(x=>backendURLs.has(x.url))) return false;
     if (left.some(x => right.some(y => x !== y && mustSeparate(x,y)))) return false;
     const group = [...new Set([...left,...right])];
     if (group.length > 1) for (const item of group) coverageByArticle.set(item.url,group);
@@ -638,7 +644,7 @@ function findRelatedCoverage() {
   };
   // Reviewed groups first. Partition older hints rather than discarding an entire
   // group when one article is a materially different announcement.
-  for (const urls of [...auditedSameEventGroups,...initialCoverageGroups,...(editionCoverage.coverageGroups || [])]) {
+  for (const urls of authoritative ? (editionCoverage.coverageGroups || []) : [...auditedSameEventGroups,...initialCoverageGroups,...(editionCoverage.coverageGroups || [])]) {
     if (!Array.isArray(urls)) continue;
     const partitions = [];
     for (const item of urls.map(url => articles.get(importerURL(url)?.href)).filter(item => item && !item.retiredFromArchive)) {
@@ -646,7 +652,7 @@ function findRelatedCoverage() {
       const compatible = partitions.findIndex(part => part.every(x => group.every(y => x === y || !mustSeparate(x,y))));
       if (compatible < 0) partitions.push(group);
       else {
-        merge(partitions[compatible],group);
+        merge(partitions[compatible],group,authoritative);
         partitions[compatible] = coverageFor(item);
       }
     }
@@ -655,6 +661,7 @@ function findRelatedCoverage() {
     const nearby = [...(byDay.get(day - 1) || []),...(byDay.get(day - 2) || [])];
     for (const [index,a] of stories.entries()) {
       for (const b of [...stories.slice(index + 1),...nearby]) {
+        if (authoritative && backendURLs.has(a.item.url) && backendURLs.has(b.item.url)) continue;
         if (mustSeparate(a.item,b.item) || a.generic || b.generic) continue;
         if (a.siteCount && b.siteCount && a.siteCount !== b.siteCount) continue;
         // Compare like-for-like quantities only; different units and different
@@ -858,7 +865,7 @@ function storyRow(item) {
   const sourceCount = new Set(group.map(article => article.source)).size;
   if (group.length > 1) {
     const detail = node("details","related-coverage");
-    const summary = node("summary",null,"Related coverage · " + group.length + " articles / " + sourceCount + (sourceCount === 1 ? " source" : " sources"));
+    const summary = node("summary",null,"Similar coverage · " + sourceCount + (sourceCount === 1 ? " source" : " sources") + " / " + group.length + " articles");
     const list = node("ul");
     for (const other of [item,...group.filter(article => article !== item)]) {
       const entry = node("li");

@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - collector.py
+      - event_grouping.py
+      - data/editorial_groups.json
       - sources.json
       - render_dashboard.py
       - dashboard/template.html

@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 from lxml import etree, html as lh
+from event_grouping import group_archive, load_rules, VERSION as GROUPING_VERSION
 try:
     from langdetect import detect, DetectorFactory
     DetectorFactory.seed = 0
@@ -264,6 +265,14 @@ def validate(snapshot,source_names):
     if set(x[0] for x in e['sources'])!=set(source_names) or len(e['sources'])!=len(source_names):raise ValueError('source roster mismatch')
     for x in e['sources']:
         if x[1] not in {'Checked','Limited','Unavailable'} or len(x)!=5:raise ValueError('invalid source status')
+    if e.get('groupingVersion')==GROUPING_VERSION:
+        grouped=set()
+        for group in e.get('coverageGroups',[]):
+            if not isinstance(group,list) or len(group)<2 or len(group)!=len(set(group)):
+                raise ValueError('invalid event group')
+            if any(u not in seen or u in grouped for u in group):
+                raise ValueError('overlapping or unknown event member')
+            grouped.update(group)
 def atomic(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp=tempfile.mkstemp(dir=path.parent,prefix='.tmp-')
@@ -327,16 +336,9 @@ def merge(snapshot,results,sources,stamp,start,end):
         coverage.append([name,status,str(sum(e['start']<=r[0]<=e['end'] and r[3]==name for r in all_rows)),source['primary'],note])
     e['sources']=coverage
     if retired:e['retiredArchiveUrls']=list(dict.fromkeys([*e.get('retiredArchiveUrls',[]),*retired]))
-    e['coverageGroups']=[[u for u in group if u in articles] for group in e.get('coverageGroups',[]) if len([u for u in group if u in articles])>1]
-    groups=e['coverageGroups'];grouped={u for g in groups for u in g};title_groups={}
-    for r in all_rows:
-        if r[2] in grouped:continue
-        key=re.sub(r'\W+',' ',r[1].casefold()).strip()
-        if len(key)>35:title_groups.setdefault(key,[]).append(r)
-    for rs in title_groups.values():
-        if len(rs)>1 and len({r[3] for r in rs})>1:
-            dates=[dt.date.fromisoformat(r[0]) for r in rs]
-            if (max(dates)-min(dates)).days<=3:groups.append([r[2] for r in rs])
+    e['coverageGroups']=group_archive(all_rows,e,load_rules())
+    e['groupingVersion']=GROUPING_VERSION
+    e['groupedAt']=stamp
     return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'removedIneligiblePilotRows':len(retired),'freshEvidence':fresh,'status':'PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE','sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'routes':notes} for n,rows,st,notes,u in results}}}
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['all','priority'],default='all');ap.add_argument('--output',type=Path,default=ROOT/'data');ap.add_argument('--seed-only',action='store_true'); args=ap.parse_args()
