@@ -132,17 +132,17 @@ dialog::backdrop{background:#122b2366}dialog h2{margin-bottom:10px}dialog p{colo
   </div>
 </div></header>
 <dialog id="refresh-dialog" aria-labelledby="refresh-title">
-  <h2 id="refresh-title">Refresh from the private backend</h2>
-  <p>GitHub Actions collects, validates and publishes this complete standalone dashboard every hour. To view a later edition, download the newest private dashboard file and open it in your browser. No ChatGPT refresh task is required.</p>
+  <h2 id="refresh-title">Refresh Energy Monitor</h2>
+  <p>GitHub Actions is scheduled to collect, validate and publish a new edition every 30 minutes. Open the live website for the latest published edition. No ChatGPT refresh task is required.</p>
   <ol>
-    <li>Open GitHub Actions to check the latest run or start a manual run.</li>
-    <li>Open the latest dashboard in the private repository and choose Download raw file. Open the downloaded HTML in your browser. Repository read access is required.</li>
+    <li>Use Open latest dashboard to view the current published edition.</li>
+    <li>Repository maintainers can open GitHub Actions to check the latest run or start a manual refresh. If the website is not yet activated, the generated HTML is also available in the repository.</li>
     <li>Alternatively, download the latest snapshot JSON and choose Load snapshot below. No access token is stored in the dashboard.</li>
   </ol>
   <p id="snapshot-import-status" role="status" aria-live="polite"></p>
   <div class="actions">
     <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/actions" target="_blank" rel="noopener">Open GitHub Actions</a>
-    <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/blob/main/dashboard/Energy_Monitor.html" target="_blank" rel="noopener">Open latest dashboard</a>
+    <a class="btn" href="https://kajol3939.github.io/Energy-Monitor/">Open latest dashboard</a>
     <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/blob/main/data/snapshot.json" target="_blank" rel="noopener">Open latest snapshot</a>
     <button class="btn dark" type="button" id="load-snapshot">Load snapshot</button>
     <input class="sr" id="snapshot-file" type="file" accept=".json,application/json" aria-label="Load Energy Monitor JSON snapshot" tabindex="-1">

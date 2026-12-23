@@ -18,8 +18,7 @@ on:
         options: [all, priority]
         default: all
   schedule:
-    - cron: '7 * * * *'
-    - cron: '22,37,52 * * * *'
+    - cron: '7,37 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -27,8 +26,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   refresh:
-    # Hourly full refresh is active; optional fast priority runs require opt-in.
-    if: github.event_name != 'schedule' || (vars.ENERGY_MONITOR_DISABLE_SCHEDULE != 'true' && (github.event.schedule == '7 * * * *' || vars.ENERGY_MONITOR_ENABLE_FAST_PRIORITY == 'true'))
+    # Full refresh twice hourly, with an emergency pause switch.
+    if: github.event_name != 'schedule' || vars.ENERGY_MONITOR_DISABLE_SCHEDULE != 'true'
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -45,7 +46,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Collect and validate
         env:
-          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event_name == 'schedule' && github.event.schedule == '22,37,52 * * * *' && 'priority' || 'all') }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'all' }}
         run: python collector.py --mode "$MODE"
       - name: Render and validate full dashboard
         run: |
@@ -69,3 +70,40 @@ jobs:
             data/coverage.csv
             dashboard/Energy_Monitor.html
           retention-days: 7
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          if [ "$enabled" != true ]; then
+            echo "::notice::Dashboard data published. Enable GitHub Pages with Source: GitHub Actions to host it publicly."
+          fi
+      - name: Prepare website
+        if: steps.pages.outputs.enabled == 'true'
+        run: |
+          mkdir -p pages-dist
+          cp dashboard/Energy_Monitor.html pages-dist/index.html
+      - name: Upload website
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-dist
+  deploy:
+    name: Publish dashboard website
+    needs: refresh
+    if: needs.refresh.outputs.pages_enabled == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy validated dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
