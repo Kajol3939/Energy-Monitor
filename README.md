@@ -1,0 +1,25 @@
+# Energy Monitor — portable news retrieval pilot
+
+Private backend repository. The editable dashboard HTML remains in ChatGPT Library, separate from this backend. The archive is seeded from the 23 December 2026 Library edition (2,716 article rows; 31 configured sources), including existing category, AI selection and event grouping metadata.
+
+## Run / review
+
+1. Open **Actions → Energy Monitor - pilot refresh** and inspect the first push-triggered run. Use **Run workflow** to run all sources or priority sources again.
+2. Inspect the resulting data/snapshot.json, data/headlines.csv, data/coverage.csv and the run logs. Download the full snapshot JSON from the repository or workflow artifact.
+3. In the separate Library pilot dashboard, choose Refresh → Load snapshot and select the JSON file. No GitHub token goes into the dashboard or browser storage.
+4. Once the pilot run has been validated and GitHub compute allowance checked, go to Settings → Secrets and variables → Actions → Variables. Set ENERGY_MONITOR_ENABLE_SCHEDULE to true for hourly all-source runs; optionally set ENERGY_MONITOR_ENABLE_FAST_PRIORITY to true for priority checks at minutes 22, 37 and 52. Cron runs are not an exact real-time SLA.
+5. Optional indexed fallback: configure a licensed Brave Search API key as the repository **secret** BRAVE_SEARCH_API_KEY (API usage may cost money). No key is needed for public publisher discovery. Without that key the source notes disclose the missing indexed fallback. Never store keys in files or share them publicly.
+
+## Data contract
+
+- data/seed.json.gz is a portable initial snapshot. No database required.
+- data/snapshot.json is a versioned, self-contained JSON snapshot (articles and edition). The CSVs derive from that snapshot.
+- data/mirror/manifest.json contains a SHA-256 and a list of base64/gzip chunks for authenticated read-only synchronisation to a Library frontend. Read all chunks from the **same commit** and validate before replacing a frontend edition.
+- The workflow commits validated outputs together; concurrency protects against overlapping writes, and a push failure leaves the last published files intact. A no-fresh-evidence run retains the previous edition timestamp.
+- The collector is independent of GitHub Actions: install requirements and run python collector.py --mode all locally or on another scheduler.
+
+## Pilot scope / known gaps
+
+All 31 configured primary sources are attempted in the full cycle; 19 priority sources in the fast cycle. It reads public RSS/Atom, explicitly dated JSON-LD and article metadata, and uses bounded direct candidate checks and optional indexed searches; it does not bypass authentication or paywalls. English headlines and publication dates are conservatively validated. Existing archive and editorial metadata are preserved; new additions receive canonical-URL deduplication, rule-based categories and provisional peer/regulatory flags. This is **not** a complete editorial AI or semantic event-deduplication replacement. Full individual channel/pagination reconciliation, supplemental peer and UK/Norway regulatory search, historical gap recovery, publisher-specific route tuning and commercial feeds need further validation. Generic partial results are never reported as fully checked. Source-access restrictions and skipped fallback routes are logged. The private repo is not published with GitHub Pages.
+
+The old production Library automation remains independent during the pilot; do not disable it until coverage and the frontend mirror are proven. The new independent Library frontend can be updated by importing the JSON snapshot manually, or by a dedicated authenticated synchronisation task once GitHub's data publication is verified. Existing shortlist remains browser-local; it can be preserved in the same browser origin, but cross-file preview storage isolation has not been tested.
