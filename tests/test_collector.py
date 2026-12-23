@@ -25,7 +25,7 @@ class CollectorTests(unittest.TestCase):
         r,*_=c.parse_html(body,SOURCE['primary'],SOURCE,'2026-12-17','2026-12-23')
         self.assertEqual(r,[])
     def test_market_reports_and_topic_pages_excluded(self):
-        for title in ['Natural Gas Spot Prices, December 22, 2026','Gas and LNG Markets, Dec. 22, 2026','Falling energy prices, reversal in global rate hikes could limit further RBI rate hikes','LNG Market Evolution Quarterly, Q4 26']:
+        for title in ['Natural Gas Spot Prices, December 22, 2026','Gas and LNG Markets, Dec. 22, 2026','Falling energy prices, reversal in global rate hikes could limit further RBI rate hikes','LNG Market Evolution Quarterly, Q4 26','Gas Needed to Replace Offline Nuclear Capacity, December 22, 2026','Renewable Energy, December 22, 2026','Oil prices to fall in 2027 but volatility here to stay']:
             self.assertFalse(c.eligible(title,SOURCE), title)
         self.assertFalse(c.article_url('https://energy.example.com/topics/increase-energy-production',SOURCE))
         self.assertTrue(c.eligible('Company approves major new offshore wind project',SOURCE))

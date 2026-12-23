@@ -23,7 +23,7 @@ PRIORITY=re.compile(r'\b(oil|gas|lng|flng|petroleum|exploration|drill\w*|offshor
 MATERIAL=re.compile(r'\b(award\w*|discover\w*|approv\w*|permit\w*|invest\w*|acqui\w*|merg\w*|contract\w*|project\w*|capacity|launch\w*|commission\w*|start\w*|deal\w*|agreement\w*|licen[cs]\w*|auction\w*|tender\w*|regulat\w*|appoint\w*|strateg\w*|build\w*|expand\w*|finance\w*|financing|milestone|production)\b',re.I)
 DOWNSTREAM=re.compile(r'\b(refin\w*|gasoline|petrol|retail fuel|service station|marketing margin)\b',re.I)
 PRICE=re.compile(r'\b(prices? (?:rise|fall|slip|jump|dip|surge|drop|gain|edge|extend|climb|settle)|futures (?:rise|fall|slip|jump)|price forecast|market wrap|daily market)\b',re.I)
-MARKET_SERIES=re.compile(r"\b(spot prices|spot cash|spark spreads?|natural gas futures|oil prices?,? (?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)|(?:gas and lng markets|renewable energy|gas needed to replace offline nuclear capacity),? (?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)|energy and equity market data|market evolution quarterly|price impacts|(?:weigh|impact|pressure|lift|boost) on (?:oil|gas|lng|power) prices|falling energy prices|market outlook|market forecast|price outlook)\b",re.I)
+MARKET_SERIES=re.compile(r"\b(spot prices|spot cash|spark spreads?|natural gas futures|oil prices?,? (?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)[a-z.]*|(?:gas and lng markets|renewable energy|gas needed to replace offline nuclear capacity),? (?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)[a-z.]*|energy and equity market data|market evolution quarterly|price impacts|(?:weigh|impact|pressure|lift|boost) on (?:oil|gas|lng|power) prices|falling energy prices|market outlook|market forecast|price outlook|prices? to (?:fall|rise|increase|drop|decline|climb)|per barrel:.*profit revival|a barrel:.*profit revival)\b",re.I)
 OUTLOOK=re.compile(r'\b(?:installations|demand|consumption|market|prices?) (?:may|could|will likely) (?:slow|rise|fall|grow|decline|increase|decrease)\b',re.I)
 PEERS=re.compile(r'\b(totalenergies|bp|shell|chevron|exxonmobil|exxon mobil|eni|iberdrola|rwe|orsted|ørsted|aker bp|equinor)\b',re.I)
 REGULATORY=re.compile(r'\b(uk|united kingdom|britain|norway|norwegian)\b',re.I)
@@ -68,6 +68,7 @@ def english(title,lang=''):
 def eligible(title,source):
     peer=source.get('peer') or PEERS.search(title)
     if PRICE.search(title) or MARKET_SERIES.search(title): return False
+    if title.endswith('?') and not peer: return False
     if OUTLOOK.search(title) and not peer and not re.search(r'\b(IEA|OPEC)\b',title,re.I): return False
     if not peer and DOWNSTREAM.search(title): return False
     return bool(peer or PRIORITY.search(title))
