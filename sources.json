@@ -1,0 +1,241 @@
+[
+  {
+    "name": "Energy Intelligence",
+    "primary": "https://www.energyintel.com/energy-intelligence-news",
+    "priority": false,
+    "peer": false,
+    "alternatives": [
+      "https://www.energyintel.com/rss-feed.rss",
+      "https://www.energyintel.com/rss-feed"
+    ]
+  },
+  {
+    "name": "Financial Times Energy",
+    "primary": "https://www.ft.com/companies/energy",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Financial Times Climate Capital",
+    "primary": "https://www.ft.com/climate-capital",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Upstream",
+    "primary": "https://www.upstreamonline.com/",
+    "priority": true,
+    "peer": false,
+    "alternatives": [
+      "https://www.upstreamonline.com/latest-news"
+    ]
+  },
+  {
+    "name": "Reuters Energy",
+    "primary": "https://www.reuters.com/sectors/energy",
+    "priority": true,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Reuters Sustainable Business",
+    "primary": "https://www.reuters.com/business/sustainable-business/",
+    "priority": true,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Bloomberg Energy",
+    "primary": "https://www.bloomberg.com/news/energy/",
+    "priority": true,
+    "peer": false,
+    "alternatives": [
+      "https://www.bloomberg.com/green"
+    ]
+  },
+  {
+    "name": "U.S. Department of Energy",
+    "primary": "https://www.energy.gov/",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Rigzone",
+    "primary": "https://www.rigzone.com/news/",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "The Economic Times Energy",
+    "primary": "https://economictimes.indiatimes.com/news/news-by-industry/energy/articlelist/13358350.cms",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "The Economic Times Renewables",
+    "primary": "https://economictimes.indiatimes.com/industry/renewables",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Renewables Now",
+    "primary": "https://renewablesnow.com/",
+    "priority": true,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "reNEWS",
+    "primary": "https://renews.biz/",
+    "priority": true,
+    "peer": false,
+    "alternatives": [
+      "https://www.renews.biz/feed/",
+      "https://renews.biz/feed/"
+    ]
+  },
+  {
+    "name": "S&P Global Commodity Insights",
+    "primary": "https://www.spglobal.com/commodity-insights/en/news-research/latest-news",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Hydrogen Insight",
+    "primary": "https://www.hydrogeninsight.com/latest",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Offshore WIND",
+    "primary": "https://www.offshorewind.biz/",
+    "priority": false,
+    "peer": false,
+    "alternatives": [
+      "https://www.offshorewind.biz/feed/"
+    ]
+  },
+  {
+    "name": "Offshore Energy",
+    "primary": "https://www.offshore-energy.biz/",
+    "priority": false,
+    "peer": false,
+    "alternatives": [
+      "https://www.offshore-energy.biz/feed/"
+    ]
+  },
+  {
+    "name": "BloombergNEF",
+    "primary": "https://about.bnef.com/insights/",
+    "priority": true,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Petrobras",
+    "primary": "https://agencia.petrobras.com.br/",
+    "priority": false,
+    "peer": false,
+    "alternatives": []
+  },
+  {
+    "name": "Norwegian Offshore Directorate",
+    "primary": "https://www.sodir.no/en/whats-new/",
+    "priority": true,
+    "peer": false,
+    "alternatives": [
+      "https://www.sodir.no/en/whats-new/news/"
+    ]
+  },
+  {
+    "name": "TotalEnergies",
+    "primary": "https://totalenergies.com/newsroom/en/?lang=eng",
+    "priority": true,
+    "peer": true,
+    "alternatives": [
+      "https://totalenergies.com/media/news/press-releases"
+    ]
+  },
+  {
+    "name": "BP",
+    "primary": "https://www.bp.com/press-and-publications/press-releases",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "Shell",
+    "primary": "https://www.shell.com/news-and-insights/newsroom/news-and-media-releases.html",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "Chevron",
+    "primary": "https://www.chevron.com/newsroom/",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "ExxonMobil",
+    "primary": "https://corporate.exxonmobil.com/news/news-releases",
+    "priority": true,
+    "peer": true,
+    "alternatives": [
+      "https://investor.exxonmobil.com/company-information/press-releases"
+    ]
+  },
+  {
+    "name": "Eni",
+    "primary": "https://www.eni.com/en-IT/media/press-release.html",
+    "priority": true,
+    "peer": true,
+    "alternatives": [
+      "https://www.eni.com/en-IT/media/news.html"
+    ]
+  },
+  {
+    "name": "Iberdrola",
+    "primary": "https://www.iberdrola.com/press-room/news",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "RWE",
+    "primary": "https://www.rwe.com/en/press/",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "Ørsted",
+    "primary": "https://orsted.com/en/media/news",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "Aker BP",
+    "primary": "https://akerbp.com/en/news/?filter=release",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  },
+  {
+    "name": "Equinor",
+    "primary": "https://www.equinor.com/news",
+    "priority": true,
+    "peer": true,
+    "alternatives": []
+  }
+]

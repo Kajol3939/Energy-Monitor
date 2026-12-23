@@ -1,0 +1,64 @@
+name: Energy Monitor - pilot refresh
+on:
+  push:
+    branches: [main]
+    paths:
+      - collector.py
+      - sources.json
+      - requirements.txt
+      - tests/**
+      - .github/workflows/refresh.yml
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Source group
+        type: choice
+        options: [all, priority]
+        default: all
+  schedule:
+    - cron: '7 * * * *'
+    - cron: '22,37,52 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: energy-monitor-single-writer
+  cancel-in-progress: false
+jobs:
+  refresh:
+    # Scheduled jobs are opted in after the first real run and owner's compute budget approval.
+    if: github.event_name != 'schedule' || (vars.ENERGY_MONITOR_ENABLE_SCHEDULE == 'true' && (github.event.schedule == '7 * * * *' || vars.ENERGY_MONITOR_ENABLE_FAST_PRIORITY == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Collect and validate
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event_name == 'schedule' && github.event.schedule == '22,37,52 * * * *' && 'priority' || 'all') }}
+        run: python collector.py --mode "$MODE"
+      - name: Publish validated data atomically
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/snapshot.json data/headlines.csv data/coverage.csv data/mirror
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Energy Monitor data [skip ci]"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: energy-monitor-snapshot-${{ github.run_number }}
+          path: |
+            data/snapshot.json
+            data/headlines.csv
+            data/coverage.csv
+          retention-days: 7
