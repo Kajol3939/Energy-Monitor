@@ -5,6 +5,8 @@ on:
     paths:
       - collector.py
       - sources.json
+      - render_dashboard.py
+      - dashboard/template.html
       - requirements.txt
       - tests/**
       - .github/workflows/refresh.yml
@@ -45,13 +47,17 @@ jobs:
         env:
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event_name == 'schedule' && github.event.schedule == '22,37,52 * * * *' && 'priority' || 'all') }}
         run: python collector.py --mode "$MODE"
-      - name: Publish validated data atomically
+      - name: Render and validate full dashboard
+        run: |
+          python render_dashboard.py --script-check /tmp/energy-monitor-script.js
+          node --check /tmp/energy-monitor-script.js
+      - name: Publish validated dashboard and data atomically
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/snapshot.json data/headlines.csv data/coverage.csv data/mirror
+          git add data/snapshot.json data/headlines.csv data/coverage.csv data/mirror dashboard/Energy_Monitor.html
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh Energy Monitor data [skip ci]"
+            git commit -m "Refresh Energy Monitor dashboard and data [skip ci]"
             git push origin HEAD:main
           fi
       - uses: actions/upload-artifact@v4
@@ -61,4 +67,5 @@ jobs:
             data/snapshot.json
             data/headlines.csv
             data/coverage.csv
+            dashboard/Energy_Monitor.html
           retention-days: 7

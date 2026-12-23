@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Track and shortlist daily energy industry headlines.">
+<title>Energy Monitor — Daily Brief</title>
+<style>
+:root{color-scheme:light;--ink:#192822;--muted:#53645d;--line:#dce5de;--page:#f4f7f3;--white:#fff;--green:#164737;--dark:#122b23;--mint:#ceef8d;--orange:#ff9f6c;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Aptos","Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit}button,select{cursor:pointer}button:disabled{cursor:default;opacity:.48}a{color:var(--green);text-underline-offset:3px}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #368b67;outline-offset:3px}
+.wrap{width:min(1216px,calc(100% - 72px));margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.header{height:74px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.035em;font-size:21px;white-space:nowrap}
+.brand-mark{background:var(--dark);color:var(--mint);width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.bolt{display:block;width:17px;height:23px;background:currentColor;clip-path:polygon(55% 0,0 57%,39% 57%,28% 100%,100% 35%,60% 35%,72% 0)}
+.header-actions,.actions,.filter-row,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:9px 15px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--ink);font-size:14px;font-weight:650;white-space:nowrap;min-height:42px}
+.btn:hover{background:#edf4ed}.btn{text-decoration:none}.btn.dark{background:var(--green);color:#fff;border-color:var(--green)}.btn.dark:hover{background:#246451}
+main{padding:32px 0 44px}
+.hero{isolation:isolate;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;background:var(--dark);color:#fff;border-radius:20px;padding:35px 40px 37px;min-height:222px}
+.hero::before{content:"";z-index:-1;position:absolute;inset:-305px -145px -300px auto;width:740px;transform:rotate(-20deg);background:repeating-radial-gradient(ellipse at 67% 58%,transparent 0 22px,#a9d48729 23px 24px,transparent 25px 38px);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.kicker{display:flex;align-items:center;gap:9px;color:var(--mint);letter-spacing:.11em;text-transform:uppercase;font-weight:750;font-size:13px;margin:0 0 9px}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.06em;margin:0 0 12px;font-weight:750}
+.hero p:last-child{margin:0;color:#cfdfd5}
+.edition{min-width:177px;padding:16px 20px;border-radius:12px;background:#213e32;border:1px solid #597362}
+.edition span,.edition strong{display:block}.edition span{color:#b9d0c0;font-size:13px}.edition strong{color:var(--mint);font-weight:750;font-size:20px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 28px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px 17px;display:flex;align-items:center;gap:13px}
+.stat-icon{width:42px;height:42px;background:#e9f3e9;color:var(--green);display:grid;place-items:center;border-radius:10px;font-size:20px;flex:none}
+.stat:nth-child(2) .stat-icon{background:#faeee5}.stat:nth-child(3) .stat-icon{background:#f1f2dc}
+.stat b,.stat small{display:block}.stat b{font-size:23px;line-height:1.12;letter-spacing:-.04em}.stat small{color:var(--muted);font-size:14px;margin-top:2px}
+.board{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.board-head{padding:19px 23px 0;display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.035em;margin:0 0 5px}
+.board-head p{font-size:14px;color:var(--muted);margin:0}.notice{font-size:14px;margin:0 0 12px;color:var(--green)}
+.notice:not(:empty){padding:9px 14px;background:#e8f2e6;border-radius:8px;margin-top:12px}.notice:empty{display:none}
+.view{display:flex;padding:3px;gap:3px;background:#eef2ee;border-radius:9px}
+.view button{background:transparent;border:0;border-radius:7px;padding:6px 12px;color:var(--muted);font-size:14px;font-weight:650;min-height:34px}
+.view button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 3px #182c2230}
+.filter-row{padding:17px 23px;border-bottom:1px solid var(--line)}
+.control{min-height:42px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff;padding:8px 12px;font-size:14px}
+.search{display:flex;align-items:center;gap:9px;flex:1 1 220px;color:var(--muted);padding-block:0}.search input{width:100%;min-height:40px;background:transparent;border:0;padding:0;color:var(--ink);outline:none}.search:focus-within{outline:2px solid #368b67;outline-offset:2px}
+select.control{appearance:none;padding-right:34px;background:linear-gradient(45deg,transparent 50%,#53645d 50%) right 16px center/5px 5px no-repeat,linear-gradient(135deg,#53645d 50%,transparent 50%) right 11px center/5px 5px no-repeat,#fff}
+[hidden]{display:none!important}
+.filter-row{align-items:flex-end;row-gap:13px}
+.date-field{display:grid;gap:3px;font-size:13px;font-weight:650;color:var(--muted)}
+.date-field .control{width:100%;min-width:136px}
+.filter-note{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+#date-error{color:#963923}
+.source-picker{flex-basis:100%;border:1px solid var(--line);border-radius:9px}
+.source-picker summary{cursor:pointer;color:var(--green);font-size:14px;font-weight:750;padding:9px 12px;min-height:42px}
+.source-picker[open] summary{border-bottom:1px solid var(--line)}
+.source-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:var(--muted);font-size:13px}
+.source-tools .btn{min-height:34px;padding:5px 10px}
+.source-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:5px;padding:0 9px 9px;max-height:230px;overflow:auto}
+.source-options label{display:flex;align-items:center;gap:7px;min-height:36px;padding:4px 6px;font-size:14px;border-radius:6px;cursor:pointer}
+.source-options label:hover{background:#edf4ed}.source-options input{accent-color:var(--green);width:17px;height:17px;flex:none}
+@media(max-width:600px){.date-field{flex:1 1 136px}.filter-row .search{flex-basis:100%}}
+.table-frame{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:660px;text-align:left}
+th{background:#f3f6f3;color:#506057;font-size:13px;text-transform:uppercase;letter-spacing:.065em;padding:12px 16px;font-weight:750;white-space:nowrap}
+td{padding:15px 16px;border-top:1px solid #e9efea;vertical-align:middle}
+th:first-child,td:first-child{padding-left:23px;width:147px}th:nth-child(3){width:267px}th:last-child,td:last-child{text-align:center;width:73px;padding-right:23px}
+td time{font-size:14px;color:#485b51;white-space:nowrap}.headline{font-weight:670;line-height:1.35;display:block}
+.story-category{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.shortlist-reason{margin:5px 0 0;font-size:13px;color:var(--muted)}
+.shortlist-review{display:inline-block;margin-top:5px;padding:2px 7px;border-radius:5px;background:#fff0d7;color:#704300;font-size:12px;font-weight:700}
+.related-coverage{margin-top:6px;font-size:13px}
+.related-coverage summary{cursor:pointer;color:#225641;font-weight:700;width:fit-content;padding:3px 7px;border-radius:6px;background:#e8f2e8}
+.related-coverage ul{margin:6px 0 0;padding-left:20px}
+.related-coverage li{margin:3px 0}
+.story-update{margin-top:6px;font-size:13px}
+.story-update summary{cursor:pointer;color:#244c77;font-weight:700;width:fit-content;padding:3px 7px;border-radius:6px;background:#e8f1fc}
+.story-update p{margin:6px 0 3px;color:var(--muted)}
+tr:hover td{background:#f8faf8}.source-link{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:13px;font-weight:750;padding:4px 8px;border-radius:6px;background:var(--tag-bg,#e8f2e8);color:var(--tag-ink,#225641)}
+.source-link:hover{text-decoration:underline}.source-link i{height:6px;width:6px;border-radius:50%;background:currentColor;flex:none}
+.source-link[data-source=reuters-energy]{--tag-bg:#fff0e6;--tag-ink:#91401b}
+.source-link[data-source=reuters-sustainable]{--tag-bg:#f3edf9;--tag-ink:#613b82}
+.source-link[data-source=bloomberg]{--tag-bg:#eaf0fb;--tag-ink:#284d85}
+.host{display:block;color:var(--muted);font-size:12px;padding-left:1px;margin-top:4px}
+.save{width:36px;height:36px;border:1px solid var(--line);background:white;border-radius:8px;color:#52645a;display:inline-grid;place-items:center;line-height:1;font-size:20px}
+.save:hover,.save[aria-pressed=true]{background:#e7f0df;color:#164737;border-color:#a7c7a9}
+.empty{text-align:center;padding:36px 20px!important;color:var(--muted)}.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.foot{padding:13px 23px;border-top:1px solid var(--line);justify-content:space-between;color:var(--muted);font-size:14px}
+.coverage-link{display:inline-block;margin-top:6px;font-size:14px;font-weight:650;color:var(--green)}
+.sources{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}
+.sources summary{cursor:pointer;padding:13px 16px;font-weight:700;color:var(--green)}
+.edition-access{margin:0 0 18px}
+.coverage-overview{font-weight:500;color:var(--muted);margin-left:5px}
+.coverage-body{border-top:1px solid var(--line);padding:12px 16px}
+.coverage-body>p{margin:0 0 8px;color:var(--muted)}
+.coverage-list{margin:12px 0 0;display:grid;gap:8px}
+.coverage-source{border:1px solid var(--line);border-radius:8px}
+.coverage-source summary{padding:9px 12px}
+.coverage-source .coverage-status{margin-left:6px;font-weight:500;color:var(--muted)}
+.coverage-source p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:0 12px 10px}
+.coverage-source a{display:inline-block;margin:0 12px 12px;font-weight:650;color:var(--green)}
+.sources nav{border-top:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:9px 18px}
+dialog{width:min(470px,calc(100% - 32px));border:1px solid var(--line);border-radius:var(--r);padding:22px;color:var(--ink);box-shadow:0 14px 60px #122b2350}
+dialog::backdrop{background:#122b2366}dialog h2{margin-bottom:10px}dialog p{color:var(--muted);margin:0 0 12px}dialog form{margin:0}dialog ol{margin:0 0 18px;padding-left:22px}dialog li+li{margin-top:5px}
+.board-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#summary-dialog{width:min(620px,calc(100% - 32px))}
+#manual-dialog{width:min(560px,calc(100% - 32px))}
+.manual-fields{display:grid;gap:12px;margin:14px 0}
+.manual-fields label{display:grid;gap:4px;font-size:14px;font-weight:650;color:var(--ink)}
+.manual-fields .control{width:100%;min-width:0;font-weight:400}
+.manual-fields textarea{resize:vertical;min-height:84px}
+.manual-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#manual-error{color:#963923;font-size:14px;margin:0 0 10px}
+@media(max-width:480px){.manual-pair{grid-template-columns:1fr}}
+#summary-prompt{display:block;width:100%;min-height:11rem;margin:6px 0 12px;resize:vertical;font-family:inherit}
+#summary-batches{margin-bottom:12px}
+#summary-status{margin:10px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){.wrap{width:calc(100% - 32px)}main{padding-top:20px}.hero{padding:25px;min-height:190px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:20px}.stat{padding:9px;gap:5px;align-items:flex-start;flex-direction:column}.stat-icon{width:28px;height:28px;font-size:16px}.stat small{font-size:12px}.board-head,.filter-row,.foot{padding-inline:14px}}
+@media(max-width:480px){.header{height:auto;min-height:70px;flex-wrap:wrap;padding-block:12px}.header-actions{gap:6px}.btn{padding-inline:10px}.hero{align-items:flex-start;flex-direction:column;gap:15px}.edition{padding:8px 12px}.edition strong{font-size:17px}.filter-row select{flex:1}.filter-row .search{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap header">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><span class="bolt"></span></span>Energy Monitor <small style="margin-left:8px;font-size:12px;color:#b9d0c0">PILOT</small></div>
+  <div class="header-actions">
+    <button class="btn" id="refresh-button" type="button" aria-haspopup="dialog"><span aria-hidden="true">↻</span> Refresh</button>
+    <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/blob/main/data/headlines.csv" target="_blank" rel="noopener">Get daily CSV</a>
+    <button class="btn" id="import-button" type="button"><span aria-hidden="true">⇧</span> Import CSV</button>
+    <input class="sr" id="import-file" type="file" accept=".csv,text/csv" aria-label="Import headlines CSV" tabindex="-1">
+    <button class="btn dark" id="export" type="button"><span aria-hidden="true">↓</span> Export CSV</button>
+  </div>
+</div></header>
+<dialog id="refresh-dialog" aria-labelledby="refresh-title">
+  <h2 id="refresh-title">Refresh from the private backend</h2>
+  <p>GitHub Actions collects, validates and publishes this complete standalone dashboard every hour. To view a later edition, download the newest private dashboard file and open it in your browser. No ChatGPT refresh task is required.</p>
+  <ol>
+    <li>Open GitHub Actions to check the latest run or start a manual run.</li>
+    <li>Open the latest dashboard in the private repository and choose Download raw file. Open the downloaded HTML in your browser. Repository read access is required.</li>
+    <li>Alternatively, download the latest snapshot JSON and choose Load snapshot below. No access token is stored in the dashboard.</li>
+  </ol>
+  <p id="snapshot-import-status" role="status" aria-live="polite"></p>
+  <div class="actions">
+    <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/actions" target="_blank" rel="noopener">Open GitHub Actions</a>
+    <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/blob/main/dashboard/Energy_Monitor.html" target="_blank" rel="noopener">Open latest dashboard</a>
+    <a class="btn" href="https://github.com/Kajol3939/Energy-Monitor/blob/main/data/snapshot.json" target="_blank" rel="noopener">Open latest snapshot</a>
+    <button class="btn dark" type="button" id="load-snapshot">Load snapshot</button>
+    <input class="sr" id="snapshot-file" type="file" accept=".json,application/json" aria-label="Load Energy Monitor JSON snapshot" tabindex="-1">
+    <button class="btn" id="refresh-close" type="button">Close</button>
+  </div>
+</dialog>
+<dialog id="manual-dialog" aria-labelledby="manual-title">
+  <h2 id="manual-title">Add shortlisted update</h2>
+  <p>Enter the article details to save it directly to Shortlisted.</p>
+  <form id="manual-form">
+    <div class="manual-fields">
+      <label>Headline<textarea class="control" id="manual-headline" required maxlength="1000" rows="3" placeholder="Article headline"></textarea></label>
+      <label>Source link<input class="control" id="manual-url" type="url" required placeholder="https://…" maxlength="4096"></label>
+      <div class="manual-pair">
+        <label>Publication date<input class="control" id="manual-date" type="date" required></label>
+        <label>Source (optional)<input class="control" id="manual-source" maxlength="150" placeholder="Auto-detect from link"></label>
+      </div>
+      <label>Category<select class="control" id="manual-category">
+        <option value="">Auto-detect</option><option>Oil &amp; Gas</option><option>Renewables</option><option>Low Carbon</option><option>Others</option>
+      </select></label>
+    </div>
+    <p id="manual-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="btn dark" type="submit">Add to shortlist</button>
+      <button class="btn" id="manual-close" type="button">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="summary-dialog" aria-labelledby="summary-title">
+  <h2 id="summary-title">Summarise shortlisted stories</h2>
+  <p>Use Copy &amp; open GDR agent to copy the current batch and open the agent in a new tab. Paste the prompt and send it. If the agent needs the full article, attach a PDF or paste the article text.</p>
+  <div class="actions" id="summary-batches" hidden>
+    <button class="btn" id="summary-previous" type="button">Previous batch</button>
+    <button class="btn" id="summary-next" type="button">Next batch</button>
+  </div>
+  <label id="summary-batch-label" for="summary-prompt"></label>
+  <textarea class="control" id="summary-prompt" readonly></textarea>
+  <div class="actions">
+    <a class="btn dark" id="summary-open-agent" href="https://chatgpt.com/agents/a/agt_6a267c1910f081919606fed9cb7393cf" target="_blank" rel="noopener noreferrer">Copy &amp; open GDR agent</a>
+    <button class="btn" id="summary-copy" type="button">Copy prompt</button>
+    <button class="btn" id="summary-close" type="button">Close</button>
+  </div>
+  <p id="summary-status" role="status"></p>
+</dialog>
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div><p class="kicker"><span class="dot"></span> Global energy intelligence</p><h1 id="hero-title">Daily Energy Brief</h1><p>Track industry headlines and build your daily shortlist.</p><p id="snapshot-state" role="status" style="font-size:13px;margin-top:6px"></p></div>
+    <div class="edition"><span>Last refreshed (IST)</span><strong id="last-updated"></strong></div>
+  </section>
+  <section class="stats" aria-label="Dashboard summary">
+    <div class="stat" title="Distinct event groups matching the active tab and filters"><div class="stat-icon" aria-hidden="true">▤</div><div><b id="headline-count">0</b><small>Unique Stories</small></div></div>
+    <div class="stat" title="Separate article URLs matching the active tab and filters, including related coverage"><div class="stat-icon" aria-hidden="true">≡</div><div><b id="article-count">0</b><small>Total Articles</small></div></div>
+    <div class="stat" title="Stories from or mentioning TotalEnergies, BP, Shell, Chevron, ExxonMobil, Eni, Iberdrola, RWE, Ørsted, Aker BP or Equinor"><div class="stat-icon" aria-hidden="true">◇</div><div><b id="peer-story-count">0</b><small>Peer Stories</small></div></div>
+    <div class="stat" title="Distinct contributing source labels matching the active tab and filters"><div class="stat-icon" aria-hidden="true">◉</div><div><b id="source-count">0</b><small>Sources</small></div></div>
+  </section>
+  <p class="filter-note" style="margin:-16px 0 18px">Counts reflect the active tab and filters. Related coverage retains all linked articles, including links outside the current filters.</p>
+  <p class="notice" id="notice" role="status"></p>
+  <details class="sources edition-access" id="source-coverage">
+    <summary>Source coverage <span class="coverage-overview" id="coverage-overview"></span></summary>
+    <div class="coverage-body">
+      <p id="coverage-context"></p>
+      <a class="coverage-link" href="https://github.com/Kajol3939/Energy-Monitor/blob/main/data/coverage.csv" target="_blank" rel="noopener">Download source coverage CSV</a>
+      <div class="coverage-list" id="coverage-list"></div>
+    </div>
+  </details>
+  <section class="board" aria-labelledby="result-title">
+    <div class="board-head">
+      <div><h2 id="result-title">Industry headlines</h2><p id="result-caption">Filter the headlines or import the latest daily CSV.</p></div>
+      <div class="board-actions">
+        <div class="view" role="group" aria-label="Headline view">
+          <button type="button" id="all" aria-pressed="true">All headlines</button>
+          <button type="button" id="ai-shortlist" aria-pressed="false">AI Shortlist</button>
+          <button type="button" id="shortlist" aria-pressed="false">Shortlisted</button>
+        </div>
+        <button class="btn" id="add-manual-update" type="button" aria-haspopup="dialog" hidden>＋ Add update</button>
+        <button class="btn dark" id="summarise-shortlist" type="button" aria-haspopup="dialog" hidden>Summarise shortlist</button>
+        <button class="btn" id="reset-shortlist" type="button" hidden>Reset shortlist</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <label class="control search"><span aria-hidden="true">⌕</span><span class="sr">Search headlines</span><input type="search" id="search" placeholder="Search headlines…"></label>
+      <label class="date-field">Category
+        <select class="control" id="category">
+          <option value="">All categories</option>
+          <option>Oil &amp; Gas</option>
+          <option>Renewables</option>
+          <option>Low Carbon</option>
+          <option>Others</option>
+        </select>
+      </label>
+      <select class="control" id="range" aria-label="Date filter (IST)">
+        <option value="all">Any time (IST)</option>
+        <option value="hour">Past hour</option>
+        <option value="24h">Past 24 hours</option>
+        <option value="week">Past week</option>
+        <option value="month">Past month</option>
+        <option value="year">Past year</option>
+        <option value="custom">Custom range</option>
+      </select>
+      <label class="date-field">Start date <input class="control" id="date-start" type="date" aria-describedby="date-error"></label>
+      <label class="date-field">End date <input class="control" id="date-end" type="date" aria-describedby="date-error"></label>
+      <p class="filter-note" id="date-error" role="alert" hidden>Start date must be on or before end date.</p>
+      <details class="source-picker">
+        <summary id="peer-summary">Peers · No filter</summary>
+        <div class="source-tools"><button class="btn" id="select-all-peers" type="button">Select all peers</button><button class="btn" id="clear-peers" type="button">Reset peers</button></div>
+        <div class="source-options" id="peer-options" role="group" aria-label="Filter by peer"></div>
+      </details>
+      <details class="source-picker">
+        <summary id="source-summary">Sources · All sources</summary>
+        <div class="source-tools"><span>Select one or more publishers.</span><button class="btn" id="clear-sources" type="button">Reset sources</button></div>
+        <div class="source-options" id="source-options" role="group" aria-label="Filter by source"></div>
+      </details>
+      <p class="filter-note" id="time-note" aria-live="polite" hidden></p>
+    </div>
+    <div class="table-frame" tabindex="0" role="region" aria-label="Headline results">
+      <table><thead><tr><th scope="col">Date</th><th scope="col">Headline</th><th scope="col">Source link</th><th scope="col">Save</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="foot"><span id="results" aria-live="polite"></span><button class="btn" id="clear" type="button">Clear filters</button></div>
+  </section>
+  <details class="sources">
+    <summary>Source directory</summary>
+    <nav id="source-directory" aria-label="Publisher websites"></nav>
+  </details>
+</main>
+<script>
+"use strict";
+const sources = {
+  "energy-intelligence": {"name": "Energy Intelligence", "host": "energyintel.com", "url": "https://www.energyintel.com/"},
+  "ft-energy": {"name": "Financial Times Energy", "host": "ft.com", "url": "https://www.ft.com/companies/energy"},
+  "ft-climate": {"name": "Financial Times Climate Capital", "host": "ft.com", "url": "https://www.ft.com/climate-capital", "paths": ["/climate-capital"]},
+  "upstream": {"name": "Upstream", "host": "upstreamonline.com", "url": "https://www.upstreamonline.com/"},
+  "reuters-energy": {"name": "Reuters Energy", "host": "reuters.com", "url": "https://www.reuters.com/sectors/energy"},
+  "reuters-sustainable": {"name": "Reuters Sustainable Business", "host": "reuters.com", "url": "https://www.reuters.com/business/sustainable-business/", "paths": ["/sustainability", "/business/sustainable-business"]},
+  "bloomberg": {"name": "Bloomberg Energy", "host": "bloomberg.com", "url": "https://www.bloomberg.com/news/energy/"},
+  "us-doe": {"name": "U.S. Department of Energy", "host": "energy.gov", "url": "https://www.energy.gov/"},
+  "rigzone": {"name": "Rigzone", "host": "rigzone.com", "url": "https://www.rigzone.com/news/"},
+  "et-energy": {"name": "The Economic Times Energy", "host": "economictimes.indiatimes.com", "url": "https://economictimes.indiatimes.com/news/news-by-industry/energy/articlelist/13358350.cms"},
+  "et-renewables": {"name": "The Economic Times Renewables", "host": "economictimes.indiatimes.com", "url": "https://economictimes.indiatimes.com/industry/renewables", "paths": ["/industry/renewables"]},
+  "renewables": {"name": "Renewables Now", "host": "renewablesnow.com", "url": "https://renewablesnow.com/"},
+  "renews": {"name": "reNEWS", "host": "renews.biz", "url": "https://renews.biz/"},
+  "sp-global": {"name": "S&P Global Commodity Insights", "host": "spglobal.com", "url": "https://www.spglobal.com/commodity-insights/en/news-research/latest-news#q=&rows=20&pagenum=1&sort=es_unified_dt%20desc", "extra": {"name": "S&P Global energy themes", "url": "https://www.spglobal.com/commodity-insights/en/news-research/latest-news#q=&rows=20&pagenum=1&sort=es_unified_dt%20desc&facets=%7B%22es_theme_ss%22%3A%5B%22Crude%20Oil%22%2C%22Energy%20Transition%22%2C%22LNG%22%2C%22Natural%20Gas%22%2C%22Oil%22%2C%22Renewables%22%5D%7D"}},
+  "hydrogen-insight": {"name": "Hydrogen Insight", "host": "hydrogeninsight.com", "url": "https://www.hydrogeninsight.com/latest"},
+  "offshore-wind": {"name": "Offshore WIND", "host": "offshorewind.biz", "url": "https://www.offshorewind.biz/"},
+  "offshore-energy": {"name": "Offshore Energy", "host": "offshore-energy.biz", "url": "https://www.offshore-energy.biz/"},
+  "bnef": {"name": "BloombergNEF", "host": "bnef.com", "url": "https://www.bnef.com/login", "extra": {"name": "BloombergNEF public insights", "url": "https://about.bnef.com/insights/"}},
+  "petrobras": {"name": "Petrobras", "host": "agencia.petrobras.com.br", "url": "https://agencia.petrobras.com.br/"},
+  "sodir": {"name": "Norwegian Offshore Directorate", "host": "sodir.no", "url": "https://www.sodir.no/en/whats-new/"}
+};
+let starter = [];
+let editionCoverage = {};
+
+// This frontend is deliberately independent from any scheduler or GitHub secret.
+const pilotSnapshotKey = "energy-monitor.pilot.snapshot.v1";
+const seedUpdatedAt = editionCoverage.updatedAt;
+const seedCheckedAt = editionCoverage.backendCheckedAt || seedUpdatedAt;
+const expectedPublisherNames = new Set(editionCoverage.sources.map(r => r[0]));
+function safeSnapshot(value) {
+  if (!value || value.schemaVersion !== 1 || !Array.isArray(value.articles) || !value.edition || !Array.isArray(value.edition.sources)) throw Error("Unsupported snapshot format.");
+  const ed = value.edition;
+  if (!Number.isFinite(Date.parse(ed.updatedAt)) || !/^\d{4}-\d{2}-\d{2}$/.test(ed.start) || !/^\d{4}-\d{2}-\d{2}$/.test(ed.end) || ed.start > ed.end) throw Error("Invalid edition dates.");
+  if (Date.parse(ed.updatedAt) < Date.parse(seedUpdatedAt) || (ed.updatedAt === seedUpdatedAt && Date.parse(value.run?.checkedAt || ed.updatedAt) < Date.parse(seedCheckedAt))) throw Error("The snapshot is older than the built-in edition.");
+  const roster = new Set(ed.sources.map(r => r[0]));
+  if (roster.size !== expectedPublisherNames.size || ed.sources.length !== roster.size || [...expectedPublisherNames].some(n => !roster.has(n))) throw Error("The snapshot source roster does not match.");
+  const validURL = s => { try { const u = new URL(s); return u.protocol === "https:" && !u.username && !u.password; } catch { return false; } };
+  const urls = new Set();
+  for (const r of value.articles) {
+    if (!Array.isArray(r) || r.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(r[0]) || !r[1] || !validURL(r[2]) || urls.has(r[2]) || !r[3]) throw Error("Invalid or duplicate article row.");
+    urls.add(r[2]);
+  }
+  for (const r of ed.sources) if (!Array.isArray(r) || r.length !== 5 || !["Checked","Limited","Unavailable"].includes(r[1]) || !validURL(r[3])) throw Error("Invalid source coverage.");
+  if (!Array.isArray(ed.coverageGroups) || !Array.isArray(ed.storyUpdates) || !Array.isArray(ed.retiredArchiveUrls)) throw Error("Missing editorial metadata.");
+  return value;
+}
+let pilotDataOrigin = "GitHub-published edition";
+let pilotLastCheck = editionCoverage.backendCheckedAt || null;
+try {
+  const raw = localStorage.getItem(pilotSnapshotKey);
+  if (raw) {
+    const snapshot = safeSnapshot(JSON.parse(raw));
+    starter = snapshot.articles;
+    editionCoverage = snapshot.edition;
+    pilotDataOrigin = "Imported GitHub snapshot";
+    pilotLastCheck = snapshot.run?.checkedAt || null;
+  }
+} catch (error) { pilotDataOrigin = "Built-in edition (saved import older or unavailable)"; }
+
+const initialCoverageGroups = [["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack", "https://www.ajupress.com/view/20261208083670323", "https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025", "https://en.yna.co.kr/view/AEN20261208001651320"], ["https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy", "https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack", "https://www.ajupress.com/view/20261207104035914", "https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html", "https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/", "https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop"], ["https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"], ["https://www.rigzone.com/news/petronas_to_acquire_30_percent_in_bay_du_nord_oil_project-07-dec-2026-185251-article/", "https://www.energyintel.com/000001a2-40f0-dbed-a9a3-58f42be00000", "https://www.upstreamonline.com/field-development/petronas-piles-into-bay-du-nord-ahead-of-project-sanction/2-1-2084397", "https://boereport.com/2026/12/04/petronas-takes-30-stake-in-canadas-bay-du-nord-oil-project-equinor-says/", "https://www.petronas.com/media/media-releases/petronas-acquire-interest-bay-du-nord", "https://www.equinor.com/news/20261204-petronas-joins-the-bay-du-nord-partnership", "https://www.ogj.com/general-interest/companies/news/55423048/equinor-farms-down-30-bay-du-nord-stake-to-petronas"], ["https://www.rigzone.com/news/baaja_permitting_bill_becomes_law-07-dec-2026-185252-article/", "https://www.offshorewind.biz/2026/12/04/trump-signs-permitting-reform-law-introducing-new-protections-for-us-offshore-wind-projects", "https://renewablesnow.com/news/us-permitting-reform-bill-signed-into-law-1306182", "https://uk.marketscreener.com/news/trump-signs-energy-and-infrastructure-permitting-bill-into-law-ce7851ddde8ff027", "https://www.theguardian.com/us-news/2026/dec/03/trump-signs-baaja-law", "https://www.spglobal.com/energy/en/news-research/latest-news/metals/120326-trump-signs-bipartisan-permitting-reform-bill-into-law", "https://apnews.com/article/e36c563b6bb8bdb4d8a090db4729a2bc"], ["https://renewablesnow.com/news/brazils-first-battery-storage-auction-awards-2-17-gw-1306139/", "https://www.pv-magazine.com/2026/12/03/brazils-first-battery-capacity-auction-awards-2-17-gw-at-53-58-discount/", "https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/120326-brazil-contracts-22-gw-in-battery-storage-in-auction-to-curb-renewable-curtailment"], ["https://www.offshorewind.biz/2026/12/03/vattenfall-cip-take-fid-on-1-gw-zeevonk-offshore-wind-project-in-the-netherlands", "https://group.vattenfall.com/press-and-media/pressreleases/2026/vattenfall-and-copenhagen-infrastructure-partners-take-final-investment-decision-on-offshore-wind-farm-zeevonk-phase-i/", "https://renewablesnow.com/news/vattenfall-cip-take-fid-on-1-gw-zeevonk-phase-i-off-netherlands-1306089/"], ["https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing", "https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/"], ["https://solarquarter.com/2026/12/03/totalenergies-acquires-2-gw-operational-solar-assets-and-5-gw-development-pipeline-from-germanys-enerparc/", "https://renewablesnow.com/news/totalenergies-buys-7-gw-of-enerparcs-solar-assets-eyes-3-gw-more-1305989/", "https://live.euronext.com/en/financial-news/totalenergies-buys-enerparcs-solar-assets-expand-german-power-business", "https://totalenergies.com/newsroom/allemagne-totalenergies-renforce-son-business-electricite-avec-lacquisition-des-actifs-solaires-denerparc-533582/?lang=eng"], ["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark", "https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/", "https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm", "https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/", "https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258"], ["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng", "https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project", "https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000", "https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/", "https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake"], ["https://economictimes.indiatimes.com/industry/renewables/lt-energy-greentech-and-torrent-power-join-forces-to-launch-major-green-hydrogen-projects-in-india/articleshow/136572264.cms", "https://energy.economictimes.indiatimes.com/news/renewable/lt-torrent-power-join-hands-to-develop-green-hydrogen-ammonia-projects-in-india/136554886", "https://renewablesnow.com/news/lt-torrent-power-establish-indian-green-hydrogen-jv-1306352", "https://economictimes.indiatimes.com/industry/renewables/lts-sustainable-energy-subisidary-announces-collaboration-with-torrent-to-develop-green-projects-in-india/articleshow/136557297.cms", "https://www.larsentoubro.com/pressreleases/2026/2026-12-08-lt-energy-greentech-and-torrent-power-partner-to-develop-green-hydrogen-projects"], ["https://www.energyintel.com/000001a2-3786-dbed-a9a3-3fe6c5390000", "https://www.upstreamonline.com/production/kenya-milestone-as-oil-starts-flowing-from-ex-tullow-assets/2-1-2083081", "https://ca.marketscreener.com/news/kenya-to-start-great-rift-oil-production-after-nearly-15-year-wait-ce7851dcd980f120", "https://apnews.com/article/c8c8a8b07e8582f3d3776b0d4fddbb1f", "https://www.rigzone.com/news/wire/kenya_starts_first_oil_at_extullow_fields-02-dec-2026-185222-article/", "https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/120226-kenya-joins-ranks-of-african-oil-producers-with-first-turkana-flows", "https://bloomberg.com/news/articles/2026-12-02/kenya-starts-first-commercial-oil-at-tullow-field-after-15-years"], ["https://x-energy.com/news/centrica-and-x-energy-first-to-be-accepted-into-united-kingdoms-advanced-nuclear-pipeline/", "https://bloomberg.com/news/articles/2026-12-03/uk-backs-centrica-x-energy-advanced-nuclear-reactors"]];
+const initialStoryUpdates = [["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack", "https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "LG Energy Solution restarted 13 plants, up from seven reported in the previous update."], ["https://www.ajupress.com/view/20261208083670323", "https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "LG Energy Solution restarted 13 plants, up from seven reported in the previous update."], ["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025", "https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "LG Energy Solution restarted 13 plants, up from seven reported in the previous update."], ["https://en.yna.co.kr/view/AEN20261208001651320", "https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "LG Energy Solution restarted 13 plants, up from seven reported in the previous update."], ["https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy", "LG Energy Solution restarted production at seven plants after suspending global production."], ["https://www.ajupress.com/view/20261208093670610", "https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy", "Aju Press reported a possible date for a full production restart, following the earlier partial reopening."], ["https://www.rigzone.com/news/baaja_permitting_bill_becomes_law-07-dec-2026-185252-article/", "https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump", "The bill was signed into law after the House passed it."], ["https://www.offshorewind.biz/2026/12/04/trump-signs-permitting-reform-law-introducing-new-protections-for-us-offshore-wind-projects", "https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump", "The bill was signed into law after the House passed it."], ["https://renewablesnow.com/news/us-permitting-reform-bill-signed-into-law-1306182", "https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump", "The bill was signed into law after the House passed it."], ["https://uk.marketscreener.com/news/trump-signs-energy-and-infrastructure-permitting-bill-into-law-ce7851ddde8ff027", "https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump", "The bill was signed into law after the House passed it."], ["https://www.theguardian.com/us-news/2026/dec/03/trump-signs-baaja-law", "https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump", "The bill was signed into law after the House passed it."], ["https://www.spglobal.com/energy/en/news-research/latest-news/metals/120326-trump-signs-bipartisan-permitting-reform-bill-into-law", "https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump", "The bill was signed into law after the House passed it."], ["https://renewablesnow.com/news/brazils-second-battery-storage-auction-awards-824-mw-1306249", "https://renewablesnow.com/news/brazils-first-battery-storage-auction-awards-2-17-gw-1306139/", "Brazil awarded another 824 MW in its second battery storage auction after awarding 2.17 GW in the first round."], ["https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing", "https://group.vattenfall.com/press-and-media/pressreleases/2026/vattenfall-and-copenhagen-infrastructure-partners-take-final-investment-decision-on-offshore-wind-farm-zeevonk-phase-i/", "The EIB announced €210 million in financing following the developers’ final investment decision."], ["https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/", "https://group.vattenfall.com/press-and-media/pressreleases/2026/vattenfall-and-copenhagen-infrastructure-partners-take-final-investment-decision-on-offshore-wind-farm-zeevonk-phase-i/", "The EIB announced €210 million in financing following the developers’ final investment decision."]];
+// Event-level editorial audit: explicit URL-based corrections; no article removed.
+const auditedSameEventGroups = [["https://www.renews.biz/offshore-wind/apple-makes-offshore-wind-debut-with-he-dreiht-power-play/","https://renewablesnow.com/news/apple-agrees-first-offshore-wind-ppa-supports-he-dreiht-in-germany-1306605","https://www.gadgetreview.com/apple-signs-its-first-offshore-wind-deal-in-german-north-sea","https://www.enbw.com/investors/news-and-publications/he-dreiht-offshore-wind-farm-ppa-apple.html","https://www.offshorewind.biz/2026/12/10/apple-forays-into-offshore-wind-power-with-new-purchase-agreement-in-germany","https://www.offshorewind.biz/2026/12/10/apple-forays-into-offshore-wind-power-with-new-offtake-agreement-in-germany"],["https://www.fertilizerdaily.com/20261211-indian-oil-green-ammonia-plant-tamil-nadu/","https://www.hydrogeninsight.com/production/indian-oil-approves-1-1bn-green-hydrogen-and-ammonia-facility/2-1-2085340","https://energy.economictimes.indiatimes.com/news/renewable/indian-oil-in-talks-with-foreign-customers-to-sell-green-ammonia-approves-500000-tonne-per-annum-plant/136516835","https://economictimes.indiatimes.com/industry/energy/oil-gas/indian-oil-in-talks-with-foreign-customers-to-sell-green-ammonia-from-tamil-nadu-unit-oks-500000-tn/annum-plant/articleshow/136507149.cms"],["https://www.billionaires.africa/2026/12/12/russian-billionaire-vagit-alekperov-says-lukoil-sold-75-iraq-oilfield-stake-to-chevron/","https://www.thenationalnews.com/business/energy/2026/12/11/lukoil-says-it-has-sold-iraqs-west-qurna-2-stake-to-chevron/","https://gulfbusiness.news/news/lukoil-says-it-sold-west-qurna-2-stake-to-chevron","https://www.fidelity.com/news/article/company-news/202612110437RTRSNEWSCOMBINED_R4N478023_1"],["https://uk.marketscreener.com/news/carlyle-backed-avenrock-to-buy-canada-s-artis-exploration-ce7851d3dc8df125","https://www.carlyle.com/media-room/news-release-archive/carlyle-backed-avenrock-energy-acquire-artis-exploration","https://ca.finance.yahoo.com/news/carlyle-backed-firm-avenrock-expands-172406851.html","https://uk.marketscreener.com/news/carlyle-backed-avenrock-to-buy-canada-s-artis-exploration-sources-say-ce7851d3db8cf52d"],["https://www.ft.com/content/e989ebf2-345b-4849-97f2-9a3574c38ccc","https://www.thetimes.com/uk/crime/article/uk-atomic-agency-cyber-incident-5nc5z5g3f","https://www.lse.co.uk/news/uk-atomic-energy-authority-hit-by-cyber-incident-ft-reports-f1f7o07103ojq6l.html","https://www.theguardian.com/technology/2026/dec/12/uk-nuclear-research-agency-cybersecurity-breach","https://www.ukaea.org/news/incident/","https://www.aljazeera.com/news/2026/12/12/uk-atomic-energy-authority-hit-by-cybersecurity-incident"],["https://www.ukaea.org/news/incident-update-12/","https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained"],["https://renewablesnow.com/news/all-turbines-installed-at-egypts-1-1-gw-suez-wind-project-1306581","https://en.powerchina.cn/2026-12/07/c_829139.htm"],["https://www.energymonitor.ai/news/envision-energy-connects-turbines-suez-wind/","https://www.prnewswire.com/news-releases/envision-energy-nears-1-gw-of-grid-connected-wind-capacity-in-egypt-advancing-the-regions-future-energy-systems-302962987.html"],["https://finance.yahoo.com/energy/articles/invictus-signs-lng-pilot-deal-080632261.html","https://api.investi.com.au/api/announcements/ivz/c1b66966-32a.pdf","https://auremin.com/blog/ainmou","https://www.engineeringnews.co.za/article/invictus-energy-partner-to-fast-track-commercialisation-of-zim-oil-gas-project-2026-12-07"]];
+const auditedSeparateEventPairs = [["https://www.billionaires.africa/2026/12/12/russian-billionaire-vagit-alekperov-says-lukoil-sold-75-iraq-oilfield-stake-to-chevron/","https://www.fidelity.com/news/article/company-news/202612110519RTRSNEWSCOMBINED_L1N47M09U_1"],["https://www.thenationalnews.com/business/energy/2026/12/11/lukoil-says-it-has-sold-iraqs-west-qurna-2-stake-to-chevron/","https://www.fidelity.com/news/article/company-news/202612110519RTRSNEWSCOMBINED_L1N47M09U_1"],["https://gulfbusiness.news/news/lukoil-says-it-sold-west-qurna-2-stake-to-chevron","https://www.fidelity.com/news/article/company-news/202612110519RTRSNEWSCOMBINED_L1N47M09U_1"],["https://www.ukaea.org/news/incident-update-12/","https://www.aljazeera.com/news/2026/12/12/uk-atomic-energy-authority-hit-by-cybersecurity-incident"],["https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained","https://www.aljazeera.com/news/2026/12/12/uk-atomic-energy-authority-hit-by-cybersecurity-incident"],["https://renewablesnow.com/news/all-turbines-installed-at-egypts-1-1-gw-suez-wind-project-1306581","https://www.energymonitor.ai/news/envision-energy-connects-turbines-suez-wind/"],["https://renewablesnow.com/news/all-turbines-installed-at-egypts-1-1-gw-suez-wind-project-1306581","https://www.prnewswire.com/news-releases/envision-energy-nears-1-gw-of-grid-connected-wind-capacity-in-egypt-advancing-the-regions-future-energy-systems-302962987.html"],["https://en.powerchina.cn/2026-12/07/c_829139.htm","https://www.energymonitor.ai/news/envision-energy-connects-turbines-suez-wind/"],["https://en.powerchina.cn/2026-12/07/c_829139.htm","https://www.prnewswire.com/news-releases/envision-energy-nears-1-gw-of-grid-connected-wind-capacity-in-egypt-advancing-the-regions-future-energy-systems-302962987.html"],["https://www.bloomberg.com/news/articles/2026-12-11/house-passes-long-delayed-farm-bill-keeping-e15-hopes-alive","https://www.thune.senate.gov/news/press-releases/thune-senate-to-consider-five-year-farm-bill-with-year-round-e15/"],["https://www.ofgem.gov.uk/sites/default/files/2026-12/tc-moray-west-ofto-limited-section-49a-notice-of-reasons-to-grant-licence.pdf","https://www.ofgem.gov.uk/decision/tc-moray-west-ofto-limited-notice-confirmation-determination-grant-licence"],["https://www.heraldonline.co.zw/invictus-signs-gas-deal-to-power-eureka-gold-mine-no-start-date-given/","https://finance.yahoo.com/energy/articles/invictus-signs-lng-pilot-deal-080632261.html"],["https://www.heraldonline.co.zw/invictus-signs-gas-deal-to-power-eureka-gold-mine-no-start-date-given/","https://api.investi.com.au/api/announcements/ivz/c1b66966-32a.pdf"],["https://www.heraldonline.co.zw/invictus-signs-gas-deal-to-power-eureka-gold-mine-no-start-date-given/","https://auremin.com/blog/ainmou"],["https://www.heraldonline.co.zw/invictus-signs-gas-deal-to-power-eureka-gold-mine-no-start-date-given/","https://www.engineeringnews.co.za/article/invictus-energy-partner-to-fast-track-commercialisation-of-zim-oil-gas-project-2026-12-07"],["https://energy.economictimes.indiatimes.com/news/renewable/oswal-pumps-bags-234-crore-maharashtra-order-for-9900-solar-pumps/136453220","https://energy.economictimes.indiatimes.com/news/renewable/gk-energy-bags-118-crore-maharashtra-order-for-5000-solar-water-pumps/136441604"],["https://www.mirion.com/news/paragon-energy-solutions-awarded-first-round-of-texas-advanced-nuclear-development-fund-grant","https://www.lastenergy.com/news-press/last-energy-awarded-up-to-7-87-million-through-texas-advanced-nuclear-development-fund"],["https://oilprice.com/Latest-Energy-News/World-News/Russias-Baltic-Crude-Oil-Exports-Rise-73-as-Refining-Slumps.html","https://uk.finance.yahoo.com/news/russias-seaborne-oil-exports-set-110345599.html"],["https://www.ft.com/content/e989ebf2-345b-4849-97f2-9a3574c38ccc","https://www.ukaea.org/news/incident-update-12/"],["https://www.ft.com/content/e989ebf2-345b-4849-97f2-9a3574c38ccc","https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained"],["https://www.thetimes.com/uk/crime/article/uk-atomic-agency-cyber-incident-5nc5z5g3f","https://www.ukaea.org/news/incident-update-12/"],["https://www.thetimes.com/uk/crime/article/uk-atomic-agency-cyber-incident-5nc5z5g3f","https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained"],["https://www.lse.co.uk/news/uk-atomic-energy-authority-hit-by-cyber-incident-ft-reports-f1f7o07103ojq6l.html","https://www.ukaea.org/news/incident-update-12/"],["https://www.lse.co.uk/news/uk-atomic-energy-authority-hit-by-cyber-incident-ft-reports-f1f7o07103ojq6l.html","https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained"],["https://www.theguardian.com/technology/2026/dec/12/uk-nuclear-research-agency-cybersecurity-breach","https://www.ukaea.org/news/incident-update-12/"],["https://www.theguardian.com/technology/2026/dec/12/uk-nuclear-research-agency-cybersecurity-breach","https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained"],["https://www.ukaea.org/news/incident/","https://www.ukaea.org/news/incident-update-12/"],["https://www.ukaea.org/news/incident/","https://www.itv.com/news/2026-12-12/cybersecurity-incident-that-hit-uks-nuclear-agency-contained"],["https://www.fidelity.com/news/article/company-news/202612110437RTRSNEWSCOMBINED_R4N478023_1","https://www.fidelity.com/news/article/company-news/202612110519RTRSNEWSCOMBINED_L1N47M09U_1"],["https://www.rigzone.com/news/shell_approves_development_of_malaysian_gas_fields-10-dec-2026-185281-article/","https://totalenergies.com/newsroom/malaysia-totalenergies-approves-teja-and-pepulut-gas-development-to-supply-malaysia-lng/?lang=eng"],["https://www.rigzone.com/news/shell_approves_development_of_malaysian_gas_fields-10-dec-2026-185281-article/","https://lngprime.com/asia/shell-partners-take-fid-on-teja-and-pepulut-gas-fields-to-supply-malaysia-lng/200973/"],["https://www.offshore-energy.biz/2026/12/03/shell-moves-forward-with-four-field-offshore-gas-development-in-southeast-asia","https://totalenergies.com/newsroom/malaysia-totalenergies-approves-teja-and-pepulut-gas-development-to-supply-malaysia-lng/?lang=eng"],["https://www.offshore-energy.biz/2026/12/03/shell-moves-forward-with-four-field-offshore-gas-development-in-southeast-asia","https://lngprime.com/asia/shell-partners-take-fid-on-teja-and-pepulut-gas-fields-to-supply-malaysia-lng/200973/"],["https://www.cliffordchance.com/news/news/2026/12/clifford-chance-advises-vattenfall-on-final-investment-decision-for-1-gw-zeevonk-offshore-wind-project.html","https://www.power-technology.com/news/zeevonk-receives-227m-eib-support/"],["https://www.cliffordchance.com/news/news/2026/12/clifford-chance-advises-vattenfall-on-final-investment-decision-for-1-gw-zeevonk-offshore-wind-project.html","https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing"],["https://www.cliffordchance.com/news/news/2026/12/clifford-chance-advises-vattenfall-on-final-investment-decision-for-1-gw-zeevonk-offshore-wind-project.html","https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/"],["https://www.offshorewind.biz/2026/12/03/vattenfall-cip-take-fid-on-1-gw-zeevonk-offshore-wind-project-in-the-netherlands","https://www.power-technology.com/news/zeevonk-receives-227m-eib-support/"],["https://www.offshorewind.biz/2026/12/03/vattenfall-cip-take-fid-on-1-gw-zeevonk-offshore-wind-project-in-the-netherlands","https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing"],["https://www.offshorewind.biz/2026/12/03/vattenfall-cip-take-fid-on-1-gw-zeevonk-offshore-wind-project-in-the-netherlands","https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/"],["https://group.vattenfall.com/press-and-media/pressreleases/2026/vattenfall-and-copenhagen-infrastructure-partners-take-final-investment-decision-on-offshore-wind-farm-zeevonk-phase-i/","https://www.power-technology.com/news/zeevonk-receives-227m-eib-support/"],["https://group.vattenfall.com/press-and-media/pressreleases/2026/vattenfall-and-copenhagen-infrastructure-partners-take-final-investment-decision-on-offshore-wind-farm-zeevonk-phase-i/","https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing"],["https://group.vattenfall.com/press-and-media/pressreleases/2026/vattenfall-and-copenhagen-infrastructure-partners-take-final-investment-decision-on-offshore-wind-farm-zeevonk-phase-i/","https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/"],["https://renewablesnow.com/news/vattenfall-cip-take-fid-on-1-gw-zeevonk-phase-i-off-netherlands-1306089/","https://www.power-technology.com/news/zeevonk-receives-227m-eib-support/"],["https://renewablesnow.com/news/vattenfall-cip-take-fid-on-1-gw-zeevonk-phase-i-off-netherlands-1306089/","https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing"],["https://renewablesnow.com/news/vattenfall-cip-take-fid-on-1-gw-zeevonk-phase-i-off-netherlands-1306089/","https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/"],["https://news.cision.com/copenhagen-infrastructure-partners-p-s/r/copenhagen-infrastructure-partners-and-vattenfall-take-final-investment-decision-on-zeevonk-phase-i%2Cc4432372","https://www.power-technology.com/news/zeevonk-receives-227m-eib-support/"],["https://news.cision.com/copenhagen-infrastructure-partners-p-s/r/copenhagen-infrastructure-partners-and-vattenfall-take-final-investment-decision-on-zeevonk-phase-i%2Cc4432372","https://www.eib.org/fr/press/news/news-eib-backs-subsidy-free-zeevonk-phase-1-offshore-wind-project-in-the-netherlands-with-eur210-million-financing"],["https://news.cision.com/copenhagen-infrastructure-partners-p-s/r/copenhagen-infrastructure-partners-and-vattenfall-take-final-investment-decision-on-zeevonk-phase-i%2Cc4432372","https://www.tradingview.com/news/moodys:b87c725e45e00:0-eib-lends-eur-210m-to-back-1-gw-zeevonk-i-offshore-wind-project/"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://seawanderer.org/orsteds-sunrise-wind-offshore-project-generates-first-electricity-in-new-york/"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://renewablesnow.com/news/rsteds-sunrise-wind-offshore-park-generates-first-power-1306575"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://www.renews.biz/offshore-wind/sunrise-wind-delivers-first-power/"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://www.offshorewind.biz/2026/12/11/new-yorks-second-offshore-wind-farm-feeds-first-power-into-grid"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://www.bairdmaritime.com/offshore/renewables/offshore-wind/first-power-flows-from-orsteds-long-island-offshore-wind-project"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://www.publicpower.org/periodical/article/offshore-wind-project-generates-first-electricity-long-island"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://www.power-technology.com/news/orsteds-sunrise-wind-produces-first-electricity/"],["https://www.windtech-international.com/projects-and-contracts/all-turbines-installed-at-thor-offshore-wind-farm-in-denmark","https://brazilenergyinsight.com/2026/12/11/orsteds-sunrise-wind-project-off-us-northeast-coast-generates-first-electricity/"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://seawanderer.org/orsteds-sunrise-wind-offshore-project-generates-first-electricity-in-new-york/"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://renewablesnow.com/news/rsteds-sunrise-wind-offshore-park-generates-first-power-1306575"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://www.renews.biz/offshore-wind/sunrise-wind-delivers-first-power/"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://www.offshorewind.biz/2026/12/11/new-yorks-second-offshore-wind-farm-feeds-first-power-into-grid"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://www.bairdmaritime.com/offshore/renewables/offshore-wind/first-power-flows-from-orsteds-long-island-offshore-wind-project"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://www.publicpower.org/periodical/article/offshore-wind-project-generates-first-electricity-long-island"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://www.power-technology.com/news/orsteds-sunrise-wind-produces-first-electricity/"],["https://www.newslocker.com/en-uk/profession/sustainable-energy/rwe-completes-thor-turbine-installation/","https://brazilenergyinsight.com/2026/12/11/orsteds-sunrise-wind-project-off-us-northeast-coast-generates-first-electricity/"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://seawanderer.org/orsteds-sunrise-wind-offshore-project-generates-first-electricity-in-new-york/"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://renewablesnow.com/news/rsteds-sunrise-wind-offshore-park-generates-first-power-1306575"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://www.renews.biz/offshore-wind/sunrise-wind-delivers-first-power/"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://www.offshorewind.biz/2026/12/11/new-yorks-second-offshore-wind-farm-feeds-first-power-into-grid"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://www.bairdmaritime.com/offshore/renewables/offshore-wind/first-power-flows-from-orsteds-long-island-offshore-wind-project"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://www.publicpower.org/periodical/article/offshore-wind-project-generates-first-electricity-long-island"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://www.power-technology.com/news/orsteds-sunrise-wind-produces-first-electricity/"],["https://www.offshorewind.biz/2026/12/07/all-turbines-up-at-denmarks-largest-offshore-wind-farm","https://brazilenergyinsight.com/2026/12/11/orsteds-sunrise-wind-project-off-us-northeast-coast-generates-first-electricity/"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://seawanderer.org/orsteds-sunrise-wind-offshore-project-generates-first-electricity-in-new-york/"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://renewablesnow.com/news/rsteds-sunrise-wind-offshore-park-generates-first-power-1306575"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://www.renews.biz/offshore-wind/sunrise-wind-delivers-first-power/"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://www.offshorewind.biz/2026/12/11/new-yorks-second-offshore-wind-farm-feeds-first-power-into-grid"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://www.bairdmaritime.com/offshore/renewables/offshore-wind/first-power-flows-from-orsteds-long-island-offshore-wind-project"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://www.publicpower.org/periodical/article/offshore-wind-project-generates-first-electricity-long-island"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://www.power-technology.com/news/orsteds-sunrise-wind-produces-first-electricity/"],["https://www.rwe.com/en/investor-relations/financial-calendar-and-publications/news-and-ad-hoc-announcements/news/news-2026-12-07/","https://brazilenergyinsight.com/2026/12/11/orsteds-sunrise-wind-project-off-us-northeast-coast-generates-first-electricity/"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://seawanderer.org/orsteds-sunrise-wind-offshore-project-generates-first-electricity-in-new-york/"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://renewablesnow.com/news/rsteds-sunrise-wind-offshore-park-generates-first-power-1306575"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://www.renews.biz/offshore-wind/sunrise-wind-delivers-first-power/"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://www.offshorewind.biz/2026/12/11/new-yorks-second-offshore-wind-farm-feeds-first-power-into-grid"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://www.bairdmaritime.com/offshore/renewables/offshore-wind/first-power-flows-from-orsteds-long-island-offshore-wind-project"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://www.publicpower.org/periodical/article/offshore-wind-project-generates-first-electricity-long-island"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://www.power-technology.com/news/orsteds-sunrise-wind-produces-first-electricity/"],["https://renewablesnow.com/news/all-turbines-installed-at-1-1-gw-thor-wind-park-offshore-denmark-1306258","https://brazilenergyinsight.com/2026/12/11/orsteds-sunrise-wind-project-off-us-northeast-coast-generates-first-electricity/"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://energy.economictimes.indiatimes.com/news/renewable/greenko-begins-work-on-1600-mw-pumped-storage-project-in-karnataka/136678278"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://www.hindustantimes.com/cities/others/ktakas-ka01-renewable-energy-project-a-milestone-will-boost-industrial-growth-cm-shivakumar-101797070531273-amp.html"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://timesofindia.indiatimes.com/city/hyderabad/greenko-begins-concrete-pouring-for-1600-mw-pumped-storage-project-in-karnataka/articleshow/136679456.cms"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://timesofindia.indiatimes.com/city/hubballi/dks-launches-work-on-rs-11400-crore-greenko-renewable-energy-project-at-karlakatti-village-in-savadatti-taluk-in-karnataka/articleshow/136686422.cms"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://belagaviinfra.com/greenko-begins-concrete-pouring-for-%e2%82%b911400-crore-1600-mw-pumped-storage-project-in-belagavi/"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://www.indiatoday.in/india/karnataka/story/karnataka-green-energy-project-dk-shivakumar-greenko-belagavi-3059925-2026-12-12"],["https://timesofindia.indiatimes.com/city/hubballi/cm-to-launch-mega-project-in-bgavi-to-generate-24x7-green-power/articleshow/136663633.cms","https://english.publictv.in/karnataka-to-develop-rs-11400-crore-pumped-storage-power-project-at-karlakatti-1600-mw-facility-targeted-for-2028/"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://energy.economictimes.indiatimes.com/news/renewable/greenko-begins-work-on-1600-mw-pumped-storage-project-in-karnataka/136678278"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://www.hindustantimes.com/cities/others/ktakas-ka01-renewable-energy-project-a-milestone-will-boost-industrial-growth-cm-shivakumar-101797070531273-amp.html"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://timesofindia.indiatimes.com/city/hyderabad/greenko-begins-concrete-pouring-for-1600-mw-pumped-storage-project-in-karnataka/articleshow/136679456.cms"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://timesofindia.indiatimes.com/city/hubballi/dks-launches-work-on-rs-11400-crore-greenko-renewable-energy-project-at-karlakatti-village-in-savadatti-taluk-in-karnataka/articleshow/136686422.cms"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://belagaviinfra.com/greenko-begins-concrete-pouring-for-%e2%82%b911400-crore-1600-mw-pumped-storage-project-in-belagavi/"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://www.indiatoday.in/india/karnataka/story/karnataka-green-energy-project-dk-shivakumar-greenko-belagavi-3059925-2026-12-12"],["https://udayavani.com/karnataka/karnataka-to-begin-work-on-rs-11400-crore-pumped-storage-project-in-belagavi-282478?lang=en","https://english.publictv.in/karnataka-to-develop-rs-11400-crore-pumped-storage-power-project-at-karlakatti-1600-mw-facility-targeted-for-2028/"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://energy.economictimes.indiatimes.com/news/renewable/greenko-begins-work-on-1600-mw-pumped-storage-project-in-karnataka/136678278"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://www.hindustantimes.com/cities/others/ktakas-ka01-renewable-energy-project-a-milestone-will-boost-industrial-growth-cm-shivakumar-101797070531273-amp.html"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://timesofindia.indiatimes.com/city/hyderabad/greenko-begins-concrete-pouring-for-1600-mw-pumped-storage-project-in-karnataka/articleshow/136679456.cms"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://timesofindia.indiatimes.com/city/hubballi/dks-launches-work-on-rs-11400-crore-greenko-renewable-energy-project-at-karlakatti-village-in-savadatti-taluk-in-karnataka/articleshow/136686422.cms"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://belagaviinfra.com/greenko-begins-concrete-pouring-for-%e2%82%b911400-crore-1600-mw-pumped-storage-project-in-belagavi/"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://www.indiatoday.in/india/karnataka/story/karnataka-green-energy-project-dk-shivakumar-greenko-belagavi-3059925-2026-12-12"],["https://businessupturn.com/nation/karnataka-to-launch-rs-11-400-crore-pumped-storage-project-in-belagavi/","https://english.publictv.in/karnataka-to-develop-rs-11400-crore-pumped-storage-power-project-at-karlakatti-1600-mw-facility-targeted-for-2028/"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://energy.economictimes.indiatimes.com/news/renewable/greenko-begins-work-on-1600-mw-pumped-storage-project-in-karnataka/136678278"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://www.hindustantimes.com/cities/others/ktakas-ka01-renewable-energy-project-a-milestone-will-boost-industrial-growth-cm-shivakumar-101797070531273-amp.html"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://timesofindia.indiatimes.com/city/hyderabad/greenko-begins-concrete-pouring-for-1600-mw-pumped-storage-project-in-karnataka/articleshow/136679456.cms"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://timesofindia.indiatimes.com/city/hubballi/dks-launches-work-on-rs-11400-crore-greenko-renewable-energy-project-at-karlakatti-village-in-savadatti-taluk-in-karnataka/articleshow/136686422.cms"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://belagaviinfra.com/greenko-begins-concrete-pouring-for-%e2%82%b911400-crore-1600-mw-pumped-storage-project-in-belagavi/"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://www.indiatoday.in/india/karnataka/story/karnataka-green-energy-project-dk-shivakumar-greenko-belagavi-3059925-2026-12-12"],["https://allaboutbelgaum.com/news/11400-crore-pumped-storage-power-project-to-take-shape-at-karlakatti-near-saundatti/","https://english.publictv.in/karnataka-to-develop-rs-11400-crore-pumped-storage-power-project-at-karlakatti-1600-mw-facility-targeted-for-2028/"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://energy.economictimes.indiatimes.com/news/renewable/greenko-begins-work-on-1600-mw-pumped-storage-project-in-karnataka/136678278"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://www.hindustantimes.com/cities/others/ktakas-ka01-renewable-energy-project-a-milestone-will-boost-industrial-growth-cm-shivakumar-101797070531273-amp.html"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://timesofindia.indiatimes.com/city/hyderabad/greenko-begins-concrete-pouring-for-1600-mw-pumped-storage-project-in-karnataka/articleshow/136679456.cms"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://timesofindia.indiatimes.com/city/hubballi/dks-launches-work-on-rs-11400-crore-greenko-renewable-energy-project-at-karlakatti-village-in-savadatti-taluk-in-karnataka/articleshow/136686422.cms"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://belagaviinfra.com/greenko-begins-concrete-pouring-for-%e2%82%b911400-crore-1600-mw-pumped-storage-project-in-belagavi/"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://www.indiatoday.in/india/karnataka/story/karnataka-green-energy-project-dk-shivakumar-greenko-belagavi-3059925-2026-12-12"],["https://newsable.asianetnews.com/india/karnataka-to-build-massive-1600-mw-pumped-storage-project-in-belagavi-articleshow-rx6eysg","https://english.publictv.in/karnataka-to-develop-rs-11400-crore-pumped-storage-power-project-at-karlakatti-1600-mw-facility-targeted-for-2028/"],["https://www.rigzone.com/news/baaja_permitting_bill_becomes_law-07-dec-2026-185252-article/","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://www.rigzone.com/news/baaja_permitting_bill_becomes_law-07-dec-2026-185252-article/","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://www.rigzone.com/news/baaja_permitting_bill_becomes_law-07-dec-2026-185252-article/","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://www.rigzone.com/news/baaja_permitting_bill_becomes_law-07-dec-2026-185252-article/","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://www.offshorewind.biz/2026/12/04/trump-signs-permitting-reform-law-introducing-new-protections-for-us-offshore-wind-projects","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://www.offshorewind.biz/2026/12/04/trump-signs-permitting-reform-law-introducing-new-protections-for-us-offshore-wind-projects","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://www.offshorewind.biz/2026/12/04/trump-signs-permitting-reform-law-introducing-new-protections-for-us-offshore-wind-projects","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://www.offshorewind.biz/2026/12/04/trump-signs-permitting-reform-law-introducing-new-protections-for-us-offshore-wind-projects","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://renewablesnow.com/news/us-permitting-reform-bill-signed-into-law-1306182","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://renewablesnow.com/news/us-permitting-reform-bill-signed-into-law-1306182","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://renewablesnow.com/news/us-permitting-reform-bill-signed-into-law-1306182","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://renewablesnow.com/news/us-permitting-reform-bill-signed-into-law-1306182","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://uk.marketscreener.com/news/trump-signs-energy-and-infrastructure-permitting-bill-into-law-ce7851ddde8ff027","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://uk.marketscreener.com/news/trump-signs-energy-and-infrastructure-permitting-bill-into-law-ce7851ddde8ff027","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://uk.marketscreener.com/news/trump-signs-energy-and-infrastructure-permitting-bill-into-law-ce7851ddde8ff027","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://uk.marketscreener.com/news/trump-signs-energy-and-infrastructure-permitting-bill-into-law-ce7851ddde8ff027","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://www.theguardian.com/us-news/2026/dec/03/trump-signs-baaja-law","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://www.theguardian.com/us-news/2026/dec/03/trump-signs-baaja-law","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://www.theguardian.com/us-news/2026/dec/03/trump-signs-baaja-law","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://www.theguardian.com/us-news/2026/dec/03/trump-signs-baaja-law","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://www.spglobal.com/energy/en/news-research/latest-news/metals/120326-trump-signs-bipartisan-permitting-reform-bill-into-law","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://www.spglobal.com/energy/en/news-research/latest-news/metals/120326-trump-signs-bipartisan-permitting-reform-bill-into-law","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://www.spglobal.com/energy/en/news-research/latest-news/metals/120326-trump-signs-bipartisan-permitting-reform-bill-into-law","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://www.spglobal.com/energy/en/news-research/latest-news/metals/120326-trump-signs-bipartisan-permitting-reform-bill-into-law","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://apnews.com/article/e36c563b6bb8bdb4d8a090db4729a2bc","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://apnews.com/article/e36c563b6bb8bdb4d8a090db4729a2bc","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://apnews.com/article/e36c563b6bb8bdb4d8a090db4729a2bc","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://apnews.com/article/e36c563b6bb8bdb4d8a090db4729a2bc","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://www.orrick.com/en/Insights/2026/12/The-President-Signs-Law-to-Speed-Transmission-Development","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://www.orrick.com/en/Insights/2026/12/The-President-Signs-Law-to-Speed-Transmission-Development","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://www.orrick.com/en/Insights/2026/12/The-President-Signs-Law-to-Speed-Transmission-Development","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://www.orrick.com/en/Insights/2026/12/The-President-Signs-Law-to-Speed-Transmission-Development","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-signs-bipartisan-american-affordability-and-jobs-act-into-law/","https://renewablesnow.com/news/us-permitting-reform-bill-heads-for-trumps-signature-1306004"],["https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-signs-bipartisan-american-affordability-and-jobs-act-into-law/","https://www.rigzone.com/news/baaja_permitting_bill_passes_house-02-dec-2026-185218-article/"],["https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-signs-bipartisan-american-affordability-and-jobs-act-into-law/","https://news.bloomberglaw.com/environment-and-energy/house-passes-landmark-permitting-overhaul-sending-bill-to-trump"],["https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-signs-bipartisan-american-affordability-and-jobs-act-into-law/","https://www.energy-storage.news/us-permitting-reform-bill-baaja-passes-house-awaits-trumps-sign-off/"],["https://cyprusshippingnews.com/2026/12/11/totalenergies-and-kumul-petroleum-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years-in-papua-new-guinea/","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://cyprusshippingnews.com/2026/12/11/totalenergies-and-kumul-petroleum-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years-in-papua-new-guinea/","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://cyprusshippingnews.com/2026/12/11/totalenergies-and-kumul-petroleum-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years-in-papua-new-guinea/","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://cyprusshippingnews.com/2026/12/11/totalenergies-and-kumul-petroleum-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years-in-papua-new-guinea/","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://cyprusshippingnews.com/2026/12/11/totalenergies-and-kumul-petroleum-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years-in-papua-new-guinea/","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://cyprusshippingnews.com/2026/12/11/totalenergies-and-kumul-petroleum-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years-in-papua-new-guinea/","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.rigzone.com/news/totalenergies_kumul_bag_15year_lng_deal_to_supply_marubeni-11-dec-2026-185299-article/","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://www.rigzone.com/news/totalenergies_kumul_bag_15year_lng_deal_to_supply_marubeni-11-dec-2026-185299-article/","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://www.rigzone.com/news/totalenergies_kumul_bag_15year_lng_deal_to_supply_marubeni-11-dec-2026-185299-article/","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://www.rigzone.com/news/totalenergies_kumul_bag_15year_lng_deal_to_supply_marubeni-11-dec-2026-185299-article/","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://www.rigzone.com/news/totalenergies_kumul_bag_15year_lng_deal_to_supply_marubeni-11-dec-2026-185299-article/","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://www.rigzone.com/news/totalenergies_kumul_bag_15year_lng_deal_to_supply_marubeni-11-dec-2026-185299-article/","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://news.europawire.eu/papua-lng-clears-sales-milestone-as-totalenergies-venture-signs-15-year-marubeni-contract/2026/12/10/12/01/04/193459/","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://news.europawire.eu/papua-lng-clears-sales-milestone-as-totalenergies-venture-signs-15-year-marubeni-contract/2026/12/10/12/01/04/193459/","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://news.europawire.eu/papua-lng-clears-sales-milestone-as-totalenergies-venture-signs-15-year-marubeni-contract/2026/12/10/12/01/04/193459/","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://news.europawire.eu/papua-lng-clears-sales-milestone-as-totalenergies-venture-signs-15-year-marubeni-contract/2026/12/10/12/01/04/193459/","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://news.europawire.eu/papua-lng-clears-sales-milestone-as-totalenergies-venture-signs-15-year-marubeni-contract/2026/12/10/12/01/04/193459/","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://news.europawire.eu/papua-lng-clears-sales-milestone-as-totalenergies-venture-signs-15-year-marubeni-contract/2026/12/10/12/01/04/193459/","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://totalenergies.com/newsroom/papua-new-guinea-totalenergies-and-kumul-petroleum-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/?lang=eng","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://www.offshore-energy.biz/2026/12/08/japans-marubeni-locks-in-15-year-supply-with-totalenergies-led-jv-from-exxonmobils-lng-project","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://www.energyintel.com/000001a2-5442-dbed-a9a3-5ce6f4810000","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://lngprime.com/contracts-and-tenders/marubeni-seals-papua-lng-deal/201173/","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117795-papua-lng-moves-closer-to-fid-as-marubeni-signs-15-year-offtake","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.upstreamonline.com/lng/papua-lng-to-supply-volumes-to-japan/2-1-2085508","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://www.upstreamonline.com/lng/papua-lng-to-supply-volumes-to-japan/2-1-2085508","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://www.upstreamonline.com/lng/papua-lng-to-supply-volumes-to-japan/2-1-2085508","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://www.upstreamonline.com/lng/papua-lng-to-supply-volumes-to-japan/2-1-2085508","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://www.upstreamonline.com/lng/papua-lng-to-supply-volumes-to-japan/2-1-2085508","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://www.upstreamonline.com/lng/papua-lng-to-supply-volumes-to-japan/2-1-2085508","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.offshore-technology.com/news/marubeni-papua-lng-project-deal/","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://www.offshore-technology.com/news/marubeni-papua-lng-project-deal/","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://www.offshore-technology.com/news/marubeni-papua-lng-project-deal/","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://www.offshore-technology.com/news/marubeni-papua-lng-project-deal/","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://www.offshore-technology.com/news/marubeni-papua-lng-project-deal/","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://www.offshore-technology.com/news/marubeni-papua-lng-project-deal/","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://oilprice.com/Company-News/TotalEnergies-Secures-15-Year-LNG-Supply-Deal-With-Japans-Marubeni.html","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://oilprice.com/Company-News/TotalEnergies-Secures-15-Year-LNG-Supply-Deal-With-Japans-Marubeni.html","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://oilprice.com/Company-News/TotalEnergies-Secures-15-Year-LNG-Supply-Deal-With-Japans-Marubeni.html","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://oilprice.com/Company-News/TotalEnergies-Secures-15-Year-LNG-Supply-Deal-With-Japans-Marubeni.html","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://oilprice.com/Company-News/TotalEnergies-Secures-15-Year-LNG-Supply-Deal-With-Japans-Marubeni.html","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://oilprice.com/Company-News/TotalEnergies-Secures-15-Year-LNG-Supply-Deal-With-Japans-Marubeni.html","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.marubeni.com/en/news/2026/release/00038.html","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://www.marubeni.com/en/news/2026/release/00038.html","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://www.marubeni.com/en/news/2026/release/00038.html","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://www.marubeni.com/en/news/2026/release/00038.html","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://www.marubeni.com/en/news/2026/release/00038.html","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://www.marubeni.com/en/news/2026/release/00038.html","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://kumulpetroleum.com/2026/12/08/kumul-petroleum-and-totalenergies-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/","https://www.upstreamonline.com/field-development/fid-imminent-for-exxonmobil-led-papua-lng-project/2-1-2088327"],["https://kumulpetroleum.com/2026/12/08/kumul-petroleum-and-totalenergies-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/","https://www.thenational.com.pg/papua-lng-project-final-decision-set-for-thursday/"],["https://kumulpetroleum.com/2026/12/08/kumul-petroleum-and-totalenergies-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/","https://www.nbc.com.pg/post/43651/long-delayed-final-investment-decision-for-papua-lng-project-rescheduled-to-thursday"],["https://kumulpetroleum.com/2026/12/08/kumul-petroleum-and-totalenergies-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/","https://lngjournal.com/index.php/latest-news-mainmenu-47/item/117834-papua-new-guinea-says-fid-on-png-lng-due-on-thursday"],["https://kumulpetroleum.com/2026/12/08/kumul-petroleum-and-totalenergies-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/","https://pnghausbung.com/png-secures-extra-2-5-equity-in-papua-lng-and-fid-set-for-17th-december/"],["https://kumulpetroleum.com/2026/12/08/kumul-petroleum-and-totalenergies-to-supply-900000-tons-of-lng-per-year-to-marubeni-corporation-for-15-years/","https://pmjamesmarape.com/pm-marape-announces-25-per-cent-png-equity-in-us14-5-billion-papua-lng-project-confirms-december-17-for-fid/"],["https://www.upstreamonline.com/hydrogen/police-investigate-signs-of-deliberate-damage-to-pipeline-serving-shell-hydrogen-project/2-1-2087527","https://renewablesnow.com/news/fire-breaks-out-at-rotterdam-hydrogen-pipeline-1306304"],["https://www.upstreamonline.com/hydrogen/police-investigate-signs-of-deliberate-damage-to-pipeline-serving-shell-hydrogen-project/2-1-2087527","https://www.hydrogeninsight.com/production/hydrogen-fire-breaks-out-in-rotterdam-after-leak-from-pipeline/2-1-2084891"],["https://www.upstreamonline.com/hydrogen/police-investigate-signs-of-deliberate-damage-to-pipeline-serving-shell-hydrogen-project/2-1-2087527","https://apnews.com/article/5ed12383197871d90896f1cbf48c5250"],["https://www.upstreamonline.com/hydrogen/police-investigate-signs-of-deliberate-damage-to-pipeline-serving-shell-hydrogen-project/2-1-2087527","https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/120726-rotterdam-hydrogen-pipeline-fire-closes-port-area"],["https://www.upstreamonline.com/hydrogen/police-investigate-signs-of-deliberate-damage-to-pipeline-serving-shell-hydrogen-project/2-1-2087527","https://www.nederlandwaterstofland.nl/en/news/fire-at-hydrogen-pipeline-on-the-maasvlakte/"],["https://renewablesnow.com/news/damage-to-dutch-hydrogen-pipeline-may-have-been-deliberate-1306541","https://renewablesnow.com/news/fire-breaks-out-at-rotterdam-hydrogen-pipeline-1306304"],["https://renewablesnow.com/news/damage-to-dutch-hydrogen-pipeline-may-have-been-deliberate-1306541","https://www.hydrogeninsight.com/production/hydrogen-fire-breaks-out-in-rotterdam-after-leak-from-pipeline/2-1-2084891"],["https://renewablesnow.com/news/damage-to-dutch-hydrogen-pipeline-may-have-been-deliberate-1306541","https://apnews.com/article/5ed12383197871d90896f1cbf48c5250"],["https://renewablesnow.com/news/damage-to-dutch-hydrogen-pipeline-may-have-been-deliberate-1306541","https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/120726-rotterdam-hydrogen-pipeline-fire-closes-port-area"],["https://renewablesnow.com/news/damage-to-dutch-hydrogen-pipeline-may-have-been-deliberate-1306541","https://www.nederlandwaterstofland.nl/en/news/fire-at-hydrogen-pipeline-on-the-maasvlakte/"],["https://www.hydrogeninsight.com/production/police-investigate-signs-of-deliberate-damage-to-hydrogen-pipeline-in-rotterdam/2-1-2086816","https://renewablesnow.com/news/fire-breaks-out-at-rotterdam-hydrogen-pipeline-1306304"],["https://www.hydrogeninsight.com/production/police-investigate-signs-of-deliberate-damage-to-hydrogen-pipeline-in-rotterdam/2-1-2086816","https://www.hydrogeninsight.com/production/hydrogen-fire-breaks-out-in-rotterdam-after-leak-from-pipeline/2-1-2084891"],["https://www.hydrogeninsight.com/production/police-investigate-signs-of-deliberate-damage-to-hydrogen-pipeline-in-rotterdam/2-1-2086816","https://apnews.com/article/5ed12383197871d90896f1cbf48c5250"],["https://www.hydrogeninsight.com/production/police-investigate-signs-of-deliberate-damage-to-hydrogen-pipeline-in-rotterdam/2-1-2086816","https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/120726-rotterdam-hydrogen-pipeline-fire-closes-port-area"],["https://www.hydrogeninsight.com/production/police-investigate-signs-of-deliberate-damage-to-hydrogen-pipeline-in-rotterdam/2-1-2086816","https://www.nederlandwaterstofland.nl/en/news/fire-at-hydrogen-pipeline-on-the-maasvlakte/"],["https://apnews.com/article/8fdaf3b2b6c7a365a10a567c1be4cc13","https://renewablesnow.com/news/fire-breaks-out-at-rotterdam-hydrogen-pipeline-1306304"],["https://apnews.com/article/8fdaf3b2b6c7a365a10a567c1be4cc13","https://www.hydrogeninsight.com/production/hydrogen-fire-breaks-out-in-rotterdam-after-leak-from-pipeline/2-1-2084891"],["https://apnews.com/article/8fdaf3b2b6c7a365a10a567c1be4cc13","https://apnews.com/article/5ed12383197871d90896f1cbf48c5250"],["https://apnews.com/article/8fdaf3b2b6c7a365a10a567c1be4cc13","https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/120726-rotterdam-hydrogen-pipeline-fire-closes-port-area"],["https://apnews.com/article/8fdaf3b2b6c7a365a10a567c1be4cc13","https://www.nederlandwaterstofland.nl/en/news/fire-at-hydrogen-pipeline-on-the-maasvlakte/"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://www.ajupress.com/view/20261208083670323","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://www.ajupress.com/view/20261208083670323","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://en.yna.co.kr/view/AEN20261208001651320","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://en.yna.co.kr/view/AEN20261208001651320","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://www.ajupress.com/view/20261207104035914"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/"],["https://www.koreatimes.co.kr/business/companies/20261208/lg-energy-resumes-operations-at-13-plants-after-cyberattack","https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop"],["https://www.ajupress.com/view/20261208083670323","https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy"],["https://www.ajupress.com/view/20261208083670323","https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack"],["https://www.ajupress.com/view/20261208083670323","https://www.ajupress.com/view/20261207104035914"],["https://www.ajupress.com/view/20261208083670323","https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html"],["https://www.ajupress.com/view/20261208083670323","https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/"],["https://www.ajupress.com/view/20261208083670323","https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://www.ajupress.com/view/20261207104035914"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/"],["https://in.marketscreener.com/news/lg-energy-solution-resumes-operations-at-13-of-its-15-plants-after-cyberattack-ce7851d3de89f025","https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop"],["https://en.yna.co.kr/view/AEN20261208001651320","https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy"],["https://en.yna.co.kr/view/AEN20261208001651320","https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack"],["https://en.yna.co.kr/view/AEN20261208001651320","https://www.ajupress.com/view/20261207104035914"],["https://en.yna.co.kr/view/AEN20261208001651320","https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html"],["https://en.yna.co.kr/view/AEN20261208001651320","https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/"],["https://en.yna.co.kr/view/AEN20261208001651320","https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop"],["https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://en.yna.co.kr/view/AEN20261207004000320?section=economy-finance%2Feconomy","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://www.koreatimes.co.kr/business/tech-science/20261207/lg-energy-solution-suspends-global-production-after-cyberattack","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://www.ajupress.com/view/20261207104035914","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://www.ajupress.com/view/20261207104035914","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://new.streetinsider.com/Reuters/Battery%2Bmaker%2BLG%2BEnergy%2BSolution%2Bsuspends%2Bglobal%2Bproduction%2Bafter%2Bcyberattack/27441157.html","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://www.energy-storage.news/cyberattack-on-lg-energy-solution-triggers-immediate-global-production-halt/","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop","https://en.yna.co.kr/view/AEN20261207004054320?section=economy-finance%2Feconomy"],["https://www.bloomberg.com/news/articles/2026-12-07/lg-energy-halts-all-global-output-after-cyberattack-shares-drop","https://www.euronews.com/2026/12/07/lg-energy-solution-resumes-production-at-seven-factories-after-cyberattack"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://www.energyintel.com/000001a2-5739-d67f-adae-7f7b76510000"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://www.lemonde.fr/en/economy/article/2026/12/08/macron-announces-france-will-build-eight-new-nuclear-reactors-accelerating-sector-s-revival_6798777_19.html"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://www.ft.com/content/78d3b18c-72a8-4e33-936b-0186659d3efd"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://new.streetinsider.com/Reuters/Macron%2Bannounces%2Beight%2Bmore%2BFrench%2Bnuclear%2Breactors%2Bdespite%2Bcost%2C%2Bclimate%2Bconcerns/27449784.html"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://www.aljazeera.com/news/2026/12/8/why-france-is-betting-billions-on-nuclear-power-amid-europes-energy-crisis"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://world-nuclear-news.org/articles/france-launches-second-phase-of-epr2-programme"],["https://world-nuclear-news.org/articles/edf-takes-epr2-programme-final-investment-decision","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120826-france-signals-green-light-for-6-new-reactors-macron-announces-sites-for-next-14"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://www.energyintel.com/000001a2-5739-d67f-adae-7f7b76510000"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://www.lemonde.fr/en/economy/article/2026/12/08/macron-announces-france-will-build-eight-new-nuclear-reactors-accelerating-sector-s-revival_6798777_19.html"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://www.ft.com/content/78d3b18c-72a8-4e33-936b-0186659d3efd"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://new.streetinsider.com/Reuters/Macron%2Bannounces%2Beight%2Bmore%2BFrench%2Bnuclear%2Breactors%2Bdespite%2Bcost%2C%2Bclimate%2Bconcerns/27449784.html"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://www.aljazeera.com/news/2026/12/8/why-france-is-betting-billions-on-nuclear-power-amid-europes-energy-crisis"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://world-nuclear-news.org/articles/france-launches-second-phase-of-epr2-programme"],["https://www.nucnet.org/news/edf-board-backs-investment-in-france-s-first-six-epr2-reactors-12-5-2026","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120826-france-signals-green-light-for-6-new-reactors-macron-announces-sites-for-next-14"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://www.energyintel.com/000001a2-5739-d67f-adae-7f7b76510000"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://www.lemonde.fr/en/economy/article/2026/12/08/macron-announces-france-will-build-eight-new-nuclear-reactors-accelerating-sector-s-revival_6798777_19.html"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://www.ft.com/content/78d3b18c-72a8-4e33-936b-0186659d3efd"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://new.streetinsider.com/Reuters/Macron%2Bannounces%2Beight%2Bmore%2BFrench%2Bnuclear%2Breactors%2Bdespite%2Bcost%2C%2Bclimate%2Bconcerns/27449784.html"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://www.aljazeera.com/news/2026/12/8/why-france-is-betting-billions-on-nuclear-power-amid-europes-energy-crisis"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://world-nuclear-news.org/articles/france-launches-second-phase-of-epr2-programme"],["https://nrb.bg/en/edf-clears-six-nuclear-reactors-in-france-for-construction/","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120826-france-signals-green-light-for-6-new-reactors-macron-announces-sites-for-next-14"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://www.energyintel.com/000001a2-5739-d67f-adae-7f7b76510000"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://www.lemonde.fr/en/economy/article/2026/12/08/macron-announces-france-will-build-eight-new-nuclear-reactors-accelerating-sector-s-revival_6798777_19.html"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://www.ft.com/content/78d3b18c-72a8-4e33-936b-0186659d3efd"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://new.streetinsider.com/Reuters/Macron%2Bannounces%2Beight%2Bmore%2BFrench%2Bnuclear%2Breactors%2Bdespite%2Bcost%2C%2Bclimate%2Bconcerns/27449784.html"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://www.aljazeera.com/news/2026/12/8/why-france-is-betting-billions-on-nuclear-power-amid-europes-energy-crisis"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://world-nuclear-news.org/articles/france-launches-second-phase-of-epr2-programme"],["https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/the-edf-board-of-directors-authorises-the-final-investment-decision-for-the-first-6-reactors-of-the-epr2-programme-and-the-launch-of-studies-for-8-additional-reactors","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120826-france-signals-green-light-for-6-new-reactors-macron-announces-sites-for-next-14"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://www.energyintel.com/000001a2-5739-d67f-adae-7f7b76510000"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://www.lemonde.fr/en/economy/article/2026/12/08/macron-announces-france-will-build-eight-new-nuclear-reactors-accelerating-sector-s-revival_6798777_19.html"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://www.ft.com/content/78d3b18c-72a8-4e33-936b-0186659d3efd"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://new.streetinsider.com/Reuters/Macron%2Bannounces%2Beight%2Bmore%2BFrench%2Bnuclear%2Breactors%2Bdespite%2Bcost%2C%2Bclimate%2Bconcerns/27449784.html"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://www.aljazeera.com/news/2026/12/8/why-france-is-betting-billions-on-nuclear-power-amid-europes-energy-crisis"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://world-nuclear-news.org/articles/france-launches-second-phase-of-epr2-programme"],["https://www.sfeninenglish.org/epr2-edf-final-investment-decision/","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120826-france-signals-green-light-for-6-new-reactors-macron-announces-sites-for-next-14"],["https://renewablesnow.com/news/germany-to-delay-1-gw-offshore-wind-tender-1306574","https://www.marketscreener.com/news/germany-opens-one-time-return-window-for-offshore-wind-sites-ce7851dcda8ff321"],["https://renewablesnow.com/news/germany-to-delay-1-gw-offshore-wind-tender-1306574","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120226-germany-to-allow-one-off-return-of-offshore-wind-licenses-tendered-in-2023-24"],["https://www.offshorewind.biz/2026/12/11/germany-moves-offshore-wind-auction-bidding-deadline-to-august-2027","https://www.marketscreener.com/news/germany-opens-one-time-return-window-for-offshore-wind-sites-ce7851dcda8ff321"],["https://www.offshorewind.biz/2026/12/11/germany-moves-offshore-wind-auction-bidding-deadline-to-august-2027","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120226-germany-to-allow-one-off-return-of-offshore-wind-licenses-tendered-in-2023-24"],["https://www.rivieramm.com/news-content-hub/slow-pace-of-legislation-causes-delay-to-german-offshore-wind-auction-90842","https://www.marketscreener.com/news/germany-opens-one-time-return-window-for-offshore-wind-sites-ce7851dcda8ff321"],["https://www.rivieramm.com/news-content-hub/slow-pace-of-legislation-causes-delay-to-german-offshore-wind-auction-90842","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120226-germany-to-allow-one-off-return-of-offshore-wind-licenses-tendered-in-2023-24"],["https://www.renews.biz/offshore-wind/germany-postpones-offshore-wind-tender-to-august-2027/","https://www.marketscreener.com/news/germany-opens-one-time-return-window-for-offshore-wind-sites-ce7851dcda8ff321"],["https://www.renews.biz/offshore-wind/germany-postpones-offshore-wind-tender-to-august-2027/","https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/120226-germany-to-allow-one-off-return-of-offshore-wind-licenses-tendered-in-2023-24"]];
+const $ = id => document.getElementById(id);
+const range = $("range"), search = $("search"), category = $("category");
+const categoryNames = new Set(["Oil & Gas","Renewables","Low Carbon","Others"]);
+const startDate = $("date-start"), endDate = $("date-end");
+const selectedSources = new Set(), externalPublishers = new Map();
+const sourceControls = new Map();
+const selectedPeers = new Set(), peerControls = new Map();
+const stateKey = "energy-monitor.v1";
+let stored = {};
+try { stored = JSON.parse(localStorage.getItem(stateKey) || "{}") || {}; } catch {}
+const articles = new Map();
+// A small, independent durable shortlist is not subject to archive refresh/pruning.
+const shortlistKey = "energy-monitor.shortlist.v2";
+let savedState = null;
+try {
+  const value = JSON.parse(localStorage.getItem(shortlistKey) || "null");
+  if (value?.version === 2 && Array.isArray(value.groups)) savedState = value;
+} catch {}
+const saved = new Set(savedState ? [] : Array.isArray(stored.saved) ? stored.saved : []);
+const savedSnapshots = new Map();
+let mode = "all";
+
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
+}
+function importerURL(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    url.hash = "";
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^utm_/i.test(key)) url.searchParams.delete(key);
+    }
+    return url;
+  } catch { return null; }
+}
+const retiredArchiveUrls = new Set((editionCoverage.retiredArchiveUrls || [])
+  .map(value => importerURL(value)?.href).filter(Boolean));
+function matchesHost(host, domain) { return host === domain || host.endsWith("." + domain); }
+const sourceEntries = Object.entries(sources);
+const sourceIdsByName = new Map(sourceEntries.map(([id,publisher]) => [publisher.name.toLowerCase(),id]));
+function inferSource(url) {
+  const candidates = sourceEntries.filter(([,publisher]) => matchesHost(url.hostname,publisher.host));
+  const pathname = url.pathname.toLowerCase();
+  const section = candidates.find(([,publisher]) => publisher.paths?.some(path =>
+    pathname === path || pathname.startsWith(path + "/")));
+  return (section || candidates.find(([,publisher]) => !publisher.paths))?.[0] || "";
+}
+function publisherFor(id) { return sources[id] || externalPublishers.get(id); }
+const peerCompanies = [
+  ["TotalEnergies", /\btotal ?energies\b/i],
+  ["BP", /(?<!aker )(?<!\d )\bbp\b/i],
+  ["Shell", /\bshell\b/i],
+  ["Chevron", /\bchevron\b/i],
+  ["ExxonMobil", /\bexxon(?: ?mobil)?\b/i],
+  ["Eni", /\beni\b/i],
+  ["Iberdrola", /\biberdrola\b/i],
+  ["RWE", /\brwe\b/i],
+  ["Ørsted", /\borsted\b/i],
+  ["Aker BP", /\baker bp\b/i],
+  ["Equinor", /\bequinor\b/i]
+];
+function peersForArticle(headline, publisher) {
+  const normalize = text => text.replace(/[Øø]/g,"o").replace(/[\s\p{Pd}]+/gu," ");
+  const title = normalize(headline);
+  const source = normalize(publisher);
+  return peerCompanies.filter(([,pattern]) => pattern.test(title) || pattern.test(source)).map(([name]) => name);
+}
+function isPeerStory(item) {
+  return item.peers.length > 0;
+}
+function resolveSource(supplied, url) {
+  const name = String(supplied ?? "").trim();
+  const normalized = name.toLowerCase();
+  const tracked = (Object.hasOwn(sources,normalized) ? normalized : sourceIdsByName.get(normalized));
+  const known = tracked || (!name && inferSource(url));
+  if (known) return known;
+  const host = url.hostname.replace(/^www\./,"");
+  const id = "external:" + (normalized || host);
+  if (!externalPublishers.has(id)) externalPublishers.set(id,{name:name || host});
+  return id;
+}
+function parsePublicationTime(value) {
+  const time = typeof value === "string" ? value.trim() : "";
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(time)) return null;
+  if (!validDate(time.slice(0,10))) return null;
+  const timestamp = Date.parse(time);
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+function inferCategory(headline, url) {
+  const slug = url.pathname.split("/").pop() || url.pathname;
+  const text = headline + " " + slug.replace(/[-_]+/g," ");
+  if (/\b(?:renewable (?:natural gas|diesel|fuels?)|sustainable aviation fuel|hydrogen|ammonia|electroly[sz]\w*|biofuels?|biomethane|nuclear|small modular reactors?|CCUS?|carbon (?:capture|storage|removal|markets?|credits?|offsets?|pricing)|decarboni[sz]\w*)\b/i.test(text)) return "Low Carbon";
+  if (/\b(?:solar|photovoltaics?|PV|offshore wind|onshore wind|wind (?:farms?|power|turbines?|energy|projects?|auctions?)|windfarms?|renewables|renewable (?:power|energy|projects?)|hydropower|hydroelectric|geothermal|tidal (?:energy|power)|biomass|bioenergy)\b/i.test(text)) return "Renewables";
+  if (/\b(?:low.carbon|net.zero|emissions|methane abatement|electrification|electric vehicles?|battery storage|energy storage|grid.scale batter(?:y|ies)|BESS|batter(?:y|ies))\b/i.test(text)) return "Low Carbon";
+  if (/\b(?:oil|gas|crude|LNG|LPG|petroleum|refiner(?:y|ies)|refining|upstream|deepwater|oilfields?|gasfields?|drilling|wellbores?|rig count|shale|OPEC|oilfield services|exploration (?:well|prospect))\b/i.test(text)) return "Oil & Gas";
+  return "Others";
+}
+function addArticle(entry, shortlistOnly = false) {
+  if (!Array.isArray(entry) || entry.length < 3 || !entry.slice(0,3).every(value => typeof value === "string")) return "invalid";
+  const [day, headline, rawURL, sourceValue, publishedAt, categoryValue, aiSelection, manualAdded] = entry;
+  const url = importerURL(rawURL);
+  if (!validDate(day) || !headline.trim() || !url) return "invalid";
+  const timestamp = parsePublicationTime(publishedAt);
+  const verifiedCategory = categoryNames.has(categoryValue) ? categoryValue : "";
+  const key = url.href;
+  const retiredFromArchive = shortlistOnly || retiredArchiveUrls.has(key);
+  if (retiredFromArchive && !shortlistOnly && !saved.has(key)) return "excluded";
+  const existing = articles.get(key);
+  if (existing) {
+    const hasNewTime = existing.timestamp == null && timestamp != null;
+    const hasNewCategory = !existing.verifiedCategory && Boolean(verifiedCategory);
+    if (hasNewTime) existing.timestamp = timestamp;
+    if (hasNewCategory) existing.category = existing.verifiedCategory = verifiedCategory;
+    if (manualAdded === true) existing.manualAdded = true;
+    return hasNewTime || hasNewCategory ? "updated" : "duplicate";
+  }
+  const source = resolveSource(sourceValue,url);
+  articles.set(key,{
+    day, headline:headline.trim(), url:key, source, hostname:url.hostname, timestamp,
+    peers:peersForArticle(headline,publisherFor(source).name),
+    verifiedCategory, category:verifiedCategory || inferCategory(headline,url), retiredFromArchive, shortlistOnly, manualAdded:manualAdded === true,
+    aiSelection:aiSelection && Number.isSafeInteger(aiSelection.rank) && aiSelection.rank > 0 &&
+      typeof aiSelection.reason === "string" && aiSelection.reason.trim() ? aiSelection : null
+  });
+  return "added";
+}
+function loadShortlist(value) {
+  if (value?.version !== 2 || !Array.isArray(value.groups)) throw new Error("Choose a valid Energy Monitor shortlist backup.");
+  const valid = [];
+  for (const group of value.groups) {
+    const anchor = importerURL(group?.anchor)?.href;
+    if (!anchor || !Array.isArray(group.articles)) throw new Error("Invalid shortlist backup.");
+    const rows = group.articles.filter(entry => Array.isArray(entry) && entry.length >= 3 &&
+      entry.slice(0,3).every(x => typeof x === "string") && validDate(entry[0]) && entry[1].trim() && importerURL(entry[2]));
+    if (!rows.some(entry => importerURL(entry[2]).href === anchor)) throw new Error("A saved story is missing its article details.");
+    valid.push({anchor,rows});
+  }
+  for (const {anchor,rows} of valid) {
+    saved.add(anchor);
+    const byURL = new Map([...(savedSnapshots.get(anchor) || []),...rows].map(row => [importerURL(row[2]).href,row]));
+    savedSnapshots.set(anchor,[...byURL.values()]);
+    for (const row of byURL.values()) addArticle(row,true);
+  }
+}
+// Load the new edition and legacy import archive first. Restore snapshots only
+// for missing articles, keeping them out of All Headlines and AI Shortlist.
+if (savedState) for (const group of savedState.groups) {
+  const anchor = importerURL(group?.anchor)?.href;
+  if (anchor) saved.add(anchor);
+}
+starter.forEach(entry => addArticle(entry));
+if (Array.isArray(stored.articles)) stored.articles.forEach(entry => addArticle(entry));
+if (savedState) {
+  try { loadShortlist(savedState); } catch { /* Retain any existing saved anchors. */ }
+}
+const storyUpdates = new Map();
+for (const record of [...initialStoryUpdates,...(editionCoverage.storyUpdates || [])]) {
+  if (!Array.isArray(record) || typeof record[2] !== "string" || !record[2].trim()) continue;
+  const story = articles.get(importerURL(record[0])?.href);
+  const previous = articles.get(importerURL(record[1])?.href);
+  if (!story || !previous || story === previous || story.retiredFromArchive || previous.retiredFromArchive) continue;
+  if (story.timestamp != null && previous.timestamp != null ? story.timestamp <= previous.timestamp : story.day < previous.day) continue;
+  storyUpdates.set(story.url,{previous,summary:record[2].trim()});
+}
+function articleRecord(item) {
+  return [item.day,item.headline,item.url,
+    Object.hasOwn(sources,item.source) ? item.source : publisherFor(item.source).name,
+    item.timestamp == null ? "" : new Date(item.timestamp).toISOString(),
+    item.verifiedCategory || item.category,item.aiSelection,item.manualAdded === true];
+}
+function shortlistBackup() {
+  findRelatedCoverage();
+  const groups = [];
+  for (const anchor of saved) {
+    const item = articles.get(anchor);
+    const rows = item ? coverageFor(item).map(articleRecord) : savedSnapshots.get(anchor);
+    if (rows?.length) groups.push({anchor,articles:rows});
+  }
+  return {version:2,groups};
+}
+function persistShortlist() {
+  const snapshot = shortlistBackup();
+  savedSnapshots.clear();
+  for (const group of snapshot.groups) savedSnapshots.set(group.anchor,group.articles);
+  try {
+    localStorage.setItem(shortlistKey,JSON.stringify(snapshot));
+    return true;
+  } catch {
+    announce("Shortlist could not be saved to browser storage. Enable browser storage before leaving.");
+    return false;
+  }
+}
+function persist() {
+  // Save the user's shortlist first, independently of the larger import cache.
+  const shortlistOK = persistShortlist();
+  try {
+    localStorage.setItem(stateKey,JSON.stringify({
+      articles:[...articles.values()].filter(item => !item.shortlistOnly).map(articleRecord),
+      saved:[...saved]
+    }));
+    return shortlistOK;
+  } catch {
+    announce(shortlistOK ? "Shortlist saved. The article import cache could not be stored." : "Browser storage is unavailable. The shortlist may not persist after closing.");
+    return false;
+  }
+}
+function announce(text) { $("notice").textContent = text; }
+const dateFormat = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const indiaDateFormat = new Intl.DateTimeFormat("en",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Kolkata"});
+function calendarDate(day) { return new Date(day + "T00:00:00Z"); }
+function formatDate(day) { return dateFormat.format(calendarDate(day)); }
+const commonStoryWords = new Set("about across after ahead also among and announces are amid before billion company deal despite during enters following for from global group its launches latest major million more new news next over plans power project renewables says seeks sets starts than that the their through under update updates was were will with would year".split(" "));
+const storyActions = [
+  ["acquire",/\b(?:acquir\w*|acquisition\w*|buy(?:s|ing)?|buys? into|bought|piles? into|joins? the|takes? (?:a |\d+% )?stake)\b/g],
+  ["resume",/\b(?:resum\w*|restar\w*|reopen\w*)\b/g],
+  ["halt",/\b(?:suspend\w*|halt\w*|paus\w*|stopp\w*|shut(?:s|ting)? down)\b/g],
+  ["rise",/\b(?:ris(?:e|es|ing)|rose|climb\w*|jump\w*|gains?)\b/g],
+  ["fall",/\b(?:fall\w*|fell|slip\w*|declin\w*|drop\w*|slides?)\b/g]
+];
+function storySignature(headline) {
+  const exactTitle = headline.normalize("NFKC").toLowerCase().trim().replace(/\s+/g," ");
+  let title = headline.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase()
+    .replace(/[’']s\b/g,"").replace(/\bcyber[- ]attack\b/g,"cyberattack")
+    .replace(/\b(?:operations?|output)\b/g,"production")
+    .replace(/\b(?:plants?|factor(?:y|ies))\b/g,"facility");
+  for (const [word,pattern] of storyActions) title = title.replace(pattern,word);
+  const words = (title.match(/[\p{L}\p{N}]+/gu) || []).filter(word =>
+    word.length >= 3 && !commonStoryWords.has(word) && !/^\d+$/.test(word));
+  const siteCount = title.match(/\b(\d+) (?:of (?:its )?\d+ )?(?:global )?facility\b/)?.[1];
+  const quantities = new Map();
+  for (const match of title.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s*[- ]?\s*(mw|gw|mwh|gwh|twh|crore|bpd|bcfd|mtpa|percent|%|solar (?:water )?pumps?|facility|reactors?)\b/g)) {
+    const unit = match[2].replace(/solar (?:water )?pumps?/,"pumps").replace(/reactors?/,"reactor");
+    if (!quantities.has(unit)) quantities.set(unit,new Set());
+    quantities.get(unit).add(Number(match[1].replace(/,/g,"")));
+  }
+  const stages = [
+    ["tender",/\b(?:invites? bids|launch(?:es|ed)? (?:a |the )?tender|seeks? bids|request for proposals)\b/],
+    ["award",/\b(?:wins?|awards?|awarded|bags?|secures?)\b.*\b(?:contracts?|orders?|tenders?|licen[cs]es?|permits?|grants?)\b/],
+    ["fid",/\b(?:takes? fid|reach(?:es|ed)? fid|final investment decision|positive fid)\b/],
+    ["finance",/\b(?:financial close|closes? financing|financing agreement|secures? financing)\b/],
+    ["start",/\b(?:starts? construction|begins? construction|breaks? ground|construction commences)\b/],
+    ["install",/\b(?:all turbines installed|completes? turbine installation|installation completed)\b/],
+    ["operate",/\b(?:first (?:power|electricity|oil|gas)|commences? production|commercial operations|commission(?:s|ed|ing))\b/]
+  ].filter(([,pattern]) => pattern.test(title)).map(([stage]) => stage);
+  const generic = /^(?:intimation under regulation|notice of|interim order|media release|temporary it disruption|press release|update on commissioning)/i.test(headline);
+  return {words:new Set(words),siteCount,exactTitle,quantities,stages,generic};
+}
+function originatingPublisher(item) {
+  const name = publisherFor(item.source).name.toLowerCase();
+  return name.match(/^(reuters|financial times|the economic times)\b/)?.[0] || name;
+}
+let coverageByArticle = new Map(), matchedArticleCount = -1;
+function findRelatedCoverage() {
+  if (matchedArticleCount === articles.size) return;
+  matchedArticleCount = articles.size;
+  coverageByArticle = new Map();
+  const byDay = new Map(), frequencies = new Map();
+  for (const item of articles.values()) {
+    if (item.retiredFromArchive) continue;
+    const signature = storySignature(item.headline);
+    const {words} = signature;
+    for (const word of words) frequencies.set(word,(frequencies.get(word) || 0) + 1);
+    const day = calendarDate(item.day).getTime() / 86400000;
+    if (!byDay.has(day)) byDay.set(day,[]);
+    byDay.get(day).push({item,...signature,publisher:originatingPublisher(item)});
+  }
+  const matches = new Map(), pairs = [];
+  const record = (a,b,score) => {
+    if (!matches.has(a.url)) matches.set(a.url,new Set());
+    if (!matches.has(b.url)) matches.set(b.url,new Set());
+    matches.get(a.url).add(b.url);
+    matches.get(b.url).add(a.url);
+    pairs.push([a,b,score]);
+  };
+  const earlierByArticle = new Map();
+  for (const [url] of storyUpdates) {
+    const earlier = new Set();
+    for (let previous = storyUpdates.get(url)?.previous.url;
+         previous && previous !== url && !earlier.has(previous);
+         previous = storyUpdates.get(previous)?.previous.url) {
+      earlier.add(previous);
+    }
+    earlierByArticle.set(url,earlier);
+  }
+  const isFollowUpPair = (a,b) => earlierByArticle.get(a.url)?.has(b.url) ||
+    earlierByArticle.get(b.url)?.has(a.url);
+  const distinctPairs = new Set();
+  const pairKey = (a,b) => JSON.stringify([a,b].sort());
+  for (const [a,b] of auditedSeparateEventPairs) {
+    const x = importerURL(a)?.href, y = importerURL(b)?.href;
+    if (x && y) distinctPairs.add(pairKey(x,y));
+  }
+  const mustSeparate = (a,b) => isFollowUpPair(a,b) || distinctPairs.has(pairKey(a.url,b.url));
+  const merge = (left,right) => {
+    if (left.some(x => right.some(y => x !== y && mustSeparate(x,y)))) return false;
+    const group = [...new Set([...left,...right])];
+    if (group.length > 1) for (const item of group) coverageByArticle.set(item.url,group);
+    return true;
+  };
+  // Reviewed groups first. Partition older hints rather than discarding an entire
+  // group when one article is a materially different announcement.
+  for (const urls of [...auditedSameEventGroups,...initialCoverageGroups,...(editionCoverage.coverageGroups || [])]) {
+    if (!Array.isArray(urls)) continue;
+    const partitions = [];
+    for (const item of urls.map(url => articles.get(importerURL(url)?.href)).filter(item => item && !item.retiredFromArchive)) {
+      const group = coverageFor(item);
+      const compatible = partitions.findIndex(part => part.every(x => group.every(y => x === y || !mustSeparate(x,y))));
+      if (compatible < 0) partitions.push(group);
+      else {
+        merge(partitions[compatible],group);
+        partitions[compatible] = coverageFor(item);
+      }
+    }
+  }
+  for (const [day,stories] of byDay) {
+    const nearby = [...(byDay.get(day - 1) || []),...(byDay.get(day - 2) || [])];
+    for (const [index,a] of stories.entries()) {
+      for (const b of [...stories.slice(index + 1),...nearby]) {
+        if (mustSeparate(a.item,b.item) || a.generic || b.generic) continue;
+        if (a.siteCount && b.siteCount && a.siteCount !== b.siteCount) continue;
+        // Compare like-for-like quantities only; different units and different
+        // currencies are not assumed to be directly comparable.
+        if ([...a.quantities].some(([unit,values]) => b.quantities.has(unit) &&
+          ![...values].some(x => [...b.quantities.get(unit)].some(y => Math.abs(x-y) <= Math.max(x,y)*0.015)))) continue;
+        if (a.stages.length && b.stages.length && !a.stages.some(stage => b.stages.includes(stage))) continue;
+        if (a.exactTitle === b.exactTitle && a.words.size >= 3) {
+          record(a.item,b.item,2);
+          continue;
+        }
+        if (a.siteCount && b.siteCount && a.siteCount !== b.siteCount) continue;
+        if ([["resume","halt"],["rise","fall"]].some(([first,second]) =>
+          (a.words.has(first) && b.words.has(second)) || (a.words.has(second) && b.words.has(first)))) continue;
+        const shared = [...a.words].filter(word => b.words.has(word));
+        const overlap = shared.length / Math.max(a.words.size,b.words.size,1);
+        const distinctive = shared.filter(word => frequencies.get(word) <= 18).length;
+        if (shared.length < 4 || distinctive < 2 || overlap < (a.publisher === b.publisher ? 0.85 : 0.5)) continue;
+        const score = overlap + distinctive / 20;
+        record(a.item,b.item,Math.min(score,1.99));
+      }
+    }
+  }
+  for (const [a,b] of pairs.sort((x,y) => y[2] - x[2])) {
+    const left = coverageFor(a);
+    const right = coverageFor(b);
+    // Every pair must match, so a bridging headline cannot merge different developments.
+    if (left === right || !left.every(x => right.every(y => matches.get(x.url)?.has(y.url)))) continue;
+    merge(left,right);
+  }
+  // Reattach missing/retired related links to their saved story. Never merge
+  // independent live event groups solely because of an older shortlist snapshot.
+  for (const anchor of saved) {
+    const item = articles.get(anchor);
+    if (!item) continue;
+    const rows = savedSnapshots.get(anchor) || [];
+    const members = rows.map(record => articles.get(importerURL(record[2])?.href)).filter(Boolean);
+    if (item.retiredFromArchive && coverageFor(item).length === 1) {
+      const live = members.filter(member => !member.retiredFromArchive && !mustSeparate(item,member));
+      live.sort((a,b) => coverageFor(b).filter(member => members.includes(member)).length -
+        coverageFor(a).filter(member => members.includes(member)).length);
+      if (live.length) merge(coverageFor(live[0]),coverageFor(item));
+    }
+    for (const member of members) {
+      if (member.retiredFromArchive && coverageFor(member).length === 1 && member !== item)
+        merge(coverageFor(item),coverageFor(member));
+    }
+  }
+}
+function coverageFor(item) {
+  return coverageByArticle.get(item.url) || [item];
+}
+function collapseCoverage(items) {
+  const seen = new Set();
+  return items.filter(item => {
+    const group = coverageByArticle.get(item.url);
+    if (!group) return true;
+    if (seen.has(group)) return false;
+    seen.add(group);
+    return true;
+  });
+}
+function todayIST(now = new Date()) {
+  const parts = indiaDateFormat.formatToParts(now);
+  const values = Object.fromEntries(parts.map(part => [part.type,part.value]));
+  return [values.year,values.month,values.day].join("-");
+}
+const hourMs = 60 * 60 * 1000;
+const relativeHours = {hour:1,"24h":24,week:168};
+const defaultRanges = {all:"all","ai-shortlist":"all",shortlist:"all"};
+const editionUpdatedAt = parsePublicationTime(editionCoverage.updatedAt);
+const refreshTimeFormat = new Intl.DateTimeFormat("en-GB",{
+  dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"
+});
+function monthsBeforeIST(timestamp, months) {
+  const istOffset = 5.5 * hourMs;
+  const time = new Date(timestamp + istOffset);
+  const day = time.getUTCDate();
+  time.setUTCDate(1);
+  time.setUTCMonth(time.getUTCMonth() - months);
+  const endOfMonth = new Date(Date.UTC(time.getUTCFullYear(),time.getUTCMonth() + 1,0)).getUTCDate();
+  time.setUTCDate(Math.min(day,endOfMonth));
+  return time.getTime() - istOffset;
+}
+function filterWindow() {
+  const preset = range.value;
+  if (preset === "custom") return {start:startDate.value,end:endDate.value};
+  if (!preset || preset === "all") return {start:"",end:""};
+  if (editionUpdatedAt == null) return {start:"",end:"",missingUpdate:true};
+  const to = Date.now();
+  const from = Object.hasOwn(relativeHours,preset) ? to - relativeHours[preset] * hourMs :
+    monthsBeforeIST(to,preset === "year" ? 12 : 1);
+  return {start:todayIST(new Date(from)),end:todayIST(new Date(to)),from,to,
+    requireTime:preset === "hour" || preset === "24h"};
+}
+function dateMatches(item, window) {
+  if (window.missingUpdate || (window.requireTime && item.timestamp == null)) return false;
+  if (window.from != null && item.timestamp != null) {
+    return item.timestamp >= window.from && item.timestamp <= window.to;
+  }
+  return (!window.start || item.day >= window.start) && (!window.end || item.day <= window.end);
+}
+function node(tag, classes, text) {
+  const elem = document.createElement(tag);
+  if (classes) elem.className = classes;
+  if (text != null) elem.textContent = text;
+  return elem;
+}
+function renderFilterOptions(container, entries, selected, controls) {
+  controls.clear();
+  const labels = entries.map(([id,name]) => {
+    const option = node("input");
+    option.type = "checkbox";
+    option.checked = selected.has(id);
+    option.addEventListener("change",() => {
+      if (option.checked) selected.add(id);
+      else selected.delete(id);
+      render();
+    });
+    controls.set(id,option);
+    const label = node("label");
+    label.append(option,document.createTextNode(name));
+    return label;
+  });
+  $(container).replaceChildren(...labels);
+}
+function renderSourcePicker() {
+  const available = [...sourceEntries,...externalPublishers].sort(([,a],[,b]) => a.name.localeCompare(b.name));
+  renderFilterOptions("source-options",available.map(([id,publisher]) => [id,publisher.name]),selectedSources,sourceControls);
+}
+function resetPeers() {
+  selectedPeers.clear();
+  for (const option of peerControls.values()) option.checked = false;
+}
+function resetSources() {
+  selectedSources.clear();
+  for (const option of sourceControls.values()) option.checked = false;
+}
+function renderEditionCoverage() {
+  const {start,end,additionalHeadlines,sources} = editionCoverage;
+  const age = (Date.now() - Date.parse(editionCoverage.updatedAt)) / 3600000;
+  $("snapshot-state").textContent = pilotDataOrigin + (Number.isFinite(age) && age > 2 ? " · Edition is stale (" + Math.floor(age) + "h old)" : "") + (pilotLastCheck ? " · Backend last checked " + new Date(pilotLastCheck).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}) + " IST" : "") + " · Private GitHub workflow";
+
+  $("last-updated").textContent = editionUpdatedAt == null ? "Unavailable" : refreshTimeFormat.format(editionUpdatedAt);
+  const statuses = ["Checked","Limited","Unavailable"];
+  $("coverage-overview").textContent = "· " + statuses.map(status =>
+    sources.filter(([,value]) => value === status).length + " " + status.toLowerCase()
+  ).join(" · ");
+  $("coverage-context").textContent = dateFormat.formatRange(calendarDate(start),calendarDate(end)) + " IST · " +
+    additionalHeadlines + " headlines from additional publishers";
+  for (const [publisher,status,count,url,notes] of sources) {
+    const detail = node("details","coverage-source");
+    const summary = node("summary",null,publisher);
+    summary.append(node("span","coverage-status"," · " + status + " · " +
+      count + (count === "1" ? " headline" : " headlines")));
+    const link = node("a",null,"Open publisher listing");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    detail.append(summary,node("p",null,notes),link);
+    $("coverage-list").append(detail);
+  }
+}
+function renderSourceDirectory() {
+  const directory = $("source-directory");
+  const alphabetical = [...sourceEntries].sort(([,a],[,b]) => a.name.localeCompare(b.name));
+  for (const [,publisher] of alphabetical) {
+    for (const entry of [publisher,publisher.extra].filter(Boolean)) {
+      const link = node("a",null,entry.name);
+      link.href = entry.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      directory.append(link);
+    }
+  }
+}
+function storyRow(item) {
+  const group = coverageFor(item);
+  const row = node("tr");
+  const time = node("time",null,formatDate(item.day));
+  time.dateTime = item.day;
+  const dateCell = node("td");
+  dateCell.append(time);
+  const headlineCell = node("td");
+  headlineCell.append(node("span","headline",item.headline),node("small","story-category",item.category + (mode === "shortlist" && item.manualAdded ? " · Manually added" : "")));
+  if (mode === "ai-shortlist") {
+    const selection = item.aiSelection || group.map(article => article.aiSelection).find(Boolean);
+    if (selection?.review === true) headlineCell.append(node("span","shortlist-review","ROTA review"));
+    headlineCell.append(node("p","shortlist-reason",selection?.reason || "Included as a peer story."));
+  }
+  const update = storyUpdates.get(item.url) || group.map(other => storyUpdates.get(other.url)).find(Boolean);
+  if (update) {
+    const detail = node("details","story-update");
+    const earlier = node("a",null,"Earlier story · " + update.previous.headline);
+    earlier.href = update.previous.url;
+    earlier.target = "_blank";
+    earlier.rel = "noopener noreferrer";
+    detail.append(node("summary",null,"Story update"),node("p",null,update.summary),earlier);
+    headlineCell.append(detail);
+  }
+  const sourceCount = new Set(group.map(article => article.source)).size;
+  if (group.length > 1) {
+    const detail = node("details","related-coverage");
+    const summary = node("summary",null,"Related coverage · " + group.length + " articles / " + sourceCount + (sourceCount === 1 ? " source" : " sources"));
+    const list = node("ul");
+    for (const other of [item,...group.filter(article => article !== item)]) {
+      const entry = node("li");
+      const articleLink = node("a",null,publisherFor(other.source).name + " · " + other.headline);
+      articleLink.href = other.url;
+      articleLink.target = "_blank";
+      articleLink.rel = "noopener noreferrer";
+      entry.append(articleLink);
+      list.append(entry);
+    }
+    detail.append(summary,list);
+    headlineCell.append(detail);
+  }
+  const linkCell = node("td");
+  const publisher = publisherFor(item.source);
+  const link = node("a","source-link");
+  link.href = item.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.dataset.source = item.source;
+  const dot = node("i");
+  dot.setAttribute("aria-hidden","true");
+  link.append(dot, document.createTextNode(publisher.name));
+  link.setAttribute("aria-label",publisher.name + ": " + item.headline);
+  linkCell.append(link);
+  if (publisher.host && !matchesHost(item.hostname,publisher.host)) {
+    linkCell.append(node("small","host","Via " + item.hostname.replace(/^www\./,"")));
+  }
+  const saveCell = node("td");
+  const button = node("button","save");
+  button.type = "button";
+  function paintSave() {
+    const selected = group.some(article => saved.has(article.url));
+    button.textContent = selected ? "★" : "☆";
+    button.setAttribute("aria-pressed",String(selected));
+    button.setAttribute("aria-label","Save story: " + item.headline);
+    button.title = selected ? "Remove from shortlist" : "Save to shortlist";
+  }
+  paintSave();
+  button.addEventListener("click",() => {
+    if (group.some(article => saved.has(article.url))) {
+      for (const article of group) { saved.delete(article.url); savedSnapshots.delete(article.url); }
+      removeUnusedSnapshots();
+    }
+    else saved.add(item.url);
+    persistShortlist();
+    if (mode === "shortlist") {
+      const index = [...$("rows").children].indexOf(row);
+      render();
+      const remaining = $("rows").querySelectorAll(".save");
+      (remaining[Math.min(index,remaining.length - 1)] || $("shortlist")).focus();
+    } else {
+      paintSave();
+    }
+  });
+  saveCell.append(button);
+  row.append(dateCell,headlineCell,linkCell,saveCell);
+  return row;
+}
+let visible = [], shortlisted = [];
+function removeUnusedSnapshots() {
+  const kept = new Set();
+  for (const anchor of saved) {
+    const item = articles.get(anchor);
+    if (item) for (const member of coverageFor(item)) kept.add(member.url);
+    for (const entry of savedSnapshots.get(anchor) || []) kept.add(importerURL(entry[2])?.href);
+  }
+  for (const item of articles.values()) if (item.shortlistOnly && !kept.has(item.url)) articles.delete(item.url);
+  matchedArticleCount = -1;
+}
+function newestFirst(a,b) {
+  return b.day.localeCompare(a.day) || (b.timestamp ?? 0) - (a.timestamp ?? 0);
+}
+function render() {
+  findRelatedCoverage();
+  const ordered = [...articles.values()].sort(newestFirst);
+  const savedArticles = ordered.filter(item => saved.has(item.url));
+  shortlisted = collapseCoverage(savedArticles);
+  const inArchive = ordered.filter(item => !item.retiredFromArchive);
+  const onlySaved = mode === "shortlist";
+  const isAI = mode === "ai-shortlist";
+  const candidates = isAI ? inArchive.filter(item => coverageFor(item).some(article => article.aiSelection || isPeerStory(article))).sort(
+    (a,b) => (a.aiSelection?.rank ?? Number.MAX_SAFE_INTEGER) - (b.aiSelection?.rank ?? Number.MAX_SAFE_INTEGER)
+  ) : onlySaved ? savedArticles.concat(ordered.filter(item => !saved.has(item.url) &&
+    coverageFor(item).some(article => saved.has(article.url)))) : inArchive;
+  const term = search.value.trim().toLowerCase();
+  const window = filterWindow();
+  if (range.value !== "custom") {
+    startDate.value = window.start;
+    endDate.value = window.end;
+  }
+  const invalidRange = Boolean(window.start && window.end && window.start > window.end);
+  $("date-error").hidden = !invalidRange;
+  startDate.setAttribute("aria-invalid",String(invalidRange));
+  endDate.setAttribute("aria-invalid",String(invalidRange));
+  const selected = selectedSources.size;
+  const peerCount = selectedPeers.size;
+  $("source-summary").textContent = selected ? "Sources · " + selected + " selected" : "Sources · All sources";
+  $("clear-sources").disabled = !selected;
+  $("peer-summary").textContent = peerCount === 1 ? "Peers · " + selectedPeers.values().next().value :
+    peerCount ? "Peers · " + peerCount + " selected" : "Peers · No filter";
+  $("clear-peers").disabled = !peerCount;
+  $("select-all-peers").disabled = peerCount === peerCompanies.length;
+  const matchingArticles = invalidRange ? [] : candidates.filter(item =>
+    dateMatches(item,window) && (!selected || selectedSources.has(item.source)) &&
+    (!peerCount || item.peers.some(peer => selectedPeers.has(peer))) &&
+    (!category.value || item.category === category.value) &&
+    item.headline.toLowerCase().includes(term));
+  visible = collapseCoverage(matchingArticles);
+  if (onlySaved) visible.sort(newestFirst);
+  const note = $("time-note");
+  note.hidden = !window.missingUpdate && !window.requireTime;
+  note.textContent = window.missingUpdate ? "The refresh time is unavailable for this edition." :
+    "Only stories with a verified publication time are shown in this range.";
+  $("headline-count").textContent = visible.length;
+  $("article-count").textContent = matchingArticles.length;
+  $("peer-story-count").textContent = visible.filter(item => coverageFor(item).some(isPeerStory)).length;
+  $("source-count").textContent = new Set(matchingArticles.map(item => item.source)).size;
+  $("export").disabled = !visible.length;
+  $("summarise-shortlist").hidden = !onlySaved;
+  $("summarise-shortlist").disabled = !shortlisted.length;
+  $("add-manual-update").hidden = !onlySaved;
+  $("reset-shortlist").hidden = !onlySaved;
+  $("reset-shortlist").disabled = !saved.size;
+  $("clear").hidden = !term && !selected && !peerCount && !category.value && range.value === defaultRanges[mode];
+  $("results").textContent = visible.length + (visible.length === 1 ? " unique story" : " unique stories") +
+    " · " + matchingArticles.length + (matchingArticles.length === 1 ? " article" : " articles") +
+    " shown · " + collapseCoverage(candidates).length + (isAI ? " AI-selected stories" : " stories loaded");
+  if (visible.length) $("rows").replaceChildren(...visible.map(storyRow));
+  else {
+    const row = node("tr"), cell = node("td","empty");
+    cell.colSpan = 4;
+    const emptyShortlist = onlySaved && !saved.size;
+    const emptyAI = isAI && !candidates.length;
+    cell.append(node("strong",null,emptyShortlist ? "Your shortlist is empty" : emptyAI ? "No AI selections for this edition" : "No headlines match"),
+      document.createTextNode(emptyShortlist ? "Select a star beside any story or use Add update to add one manually." :
+        emptyAI ? "AI selections are included when a dashboard edition is published." :
+        isAI ? "Change your filters to see more AI selections." : "Change your filters or import a new daily CSV."));
+    row.append(cell);
+    $("rows").replaceChildren(row);
+  }
+}
+function setMode(value) {
+  if (value === mode) return;
+  mode = value;
+  if (value === "shortlist") {
+    search.value = ""; category.value = ""; range.value = "all";
+    resetSources(); resetPeers();
+  }
+  for (const id of Object.keys(defaultRanges)) $(id).setAttribute("aria-pressed",String(value === id));
+  const titles = {all:"Industry headlines","ai-shortlist":"AI Shortlist",shortlist:"Shortlisted"};
+  const captions = {
+    all:"Filter the headlines or import the latest daily CSV.",
+    "ai-shortlist":"Includes all peer stories and other material energy developments selected using GDR’s guidance. Use the star to save an article to Shortlisted.",
+    shortlist:"Starred stories remain saved across refreshes in this browser, even when they leave the archive. Add updates manually, unstar individually or reset the shortlist."
+  };
+  $("result-title").textContent = titles[value];
+  $("result-caption").textContent = captions[value];
+  render();
+}
+for (const id of Object.keys(defaultRanges)) $(id).addEventListener("click",() => setMode(id));
+$("reset-shortlist").addEventListener("click",() => {
+  if (!saved.size || !window.confirm("Remove all starred stories from your shortlist? This cannot be undone.")) return;
+  saved.clear(); savedSnapshots.clear(); removeUnusedSnapshots();
+  const ok = persistShortlist(); render();
+  if (ok) announce("Shortlist reset. All starred stories have been removed.");
+});
+const manualDialog = $("manual-dialog");
+function addManualUpdate({day,headline,url,source,category:manualCategory}) {
+  const canonical = importerURL(String(url || "").trim());
+  const title = String(headline || "").trim();
+  if (!title || !validDate(day) || !canonical) throw new Error("Enter a headline, valid publication date and HTTPS article link.");
+  if (title.length > 1000) throw new Error("Limit the headline to 1,000 characters.");
+  if (manualCategory && !categoryNames.has(manualCategory)) throw new Error("Choose a valid category.");
+  const existing = articles.get(canonical.href);
+  if (!existing) {
+    const result = addArticle([day,title,canonical.href,String(source || "").trim(),"",manualCategory || "",null,true],true);
+    if (result !== "added") throw new Error("The update could not be added. Check the article details.");
+    matchedArticleCount = -1;
+  }
+  findRelatedCoverage();
+  const item = articles.get(canonical.href);
+  const alreadySaved = coverageFor(item).some(article => saved.has(article.url));
+  if (!alreadySaved) saved.add(item.url);
+  const ok = persistShortlist();
+  renderSourcePicker();
+  // Clear filters so the newly added update is visible immediately.
+  search.value = ""; category.value = ""; range.value = "all";
+  resetSources(); resetPeers(); setMode("shortlist"); render();
+  if (ok) announce(alreadySaved ? "This article or its related story is already shortlisted." :
+    existing ? "Existing article added to your shortlist." : "Update added directly to your shortlist.");
+  return {alreadySaved,existing:Boolean(existing),persisted:ok};
+}
+$("add-manual-update").addEventListener("click",() => {
+  $("manual-form").reset();
+  $("manual-date").value = todayIST();
+  $("manual-error").hidden = true;
+  manualDialog.showModal();
+  $("manual-headline").focus();
+});
+$("manual-close").addEventListener("click",() => manualDialog.close());
+$("manual-form").addEventListener("submit",event => {
+  event.preventDefault();
+  const error = $("manual-error");
+  try {
+    addManualUpdate({day:$("manual-date").value,headline:$("manual-headline").value,
+      url:$("manual-url").value,source:$("manual-source").value,category:$("manual-category").value});
+    manualDialog.close();
+  } catch (e) { error.textContent = e.message; error.hidden = false; }
+});
+const summaryDialog = $("summary-dialog");
+const summaryPrompt = $("summary-prompt");
+const summaryBatchSize = 5;
+let summaryArticles = [], summaryPage = 0;
+
+function renderSummaryBatch() {
+  const batches = Math.ceil(summaryArticles.length / summaryBatchSize);
+  const start = summaryPage * summaryBatchSize;
+  const batch = summaryArticles.slice(start,start + summaryBatchSize);
+  $("summary-batches").hidden = batches <= 1;
+  $("summary-previous").disabled = summaryPage === 0;
+  $("summary-next").disabled = summaryPage === batches - 1;
+  $("summary-batch-label").textContent = "Batch " + (summaryPage + 1) + " of " + batches +
+    " · " + batch.length + (batch.length === 1 ? " article" : " articles");
+  const instructions = [
+    "Summarise each shortlisted article below separately using your GDR editorial and quality-control workflow.",
+    "Use the article text as the source. If the full text is inaccessible, identify the article and ask for a PDF or pasted text."
+  ].join(" ");
+  const entries = batch.map((item,index) =>
+    (start + index + 1) + ". " + item.headline + "\n" +
+    publisherFor(item.source).name + " · " + item.day + "\n" + item.url
+  );
+  summaryPrompt.value = [instructions,...entries].join("\n\n");
+  $("summary-status").textContent = "";
+}
+
+$("summarise-shortlist").addEventListener("click",() => {
+  summaryArticles = shortlisted;
+  summaryPage = 0;
+  renderSummaryBatch();
+  summaryDialog.showModal();
+});
+$("summary-previous").addEventListener("click",() => {
+  summaryPage--;
+  renderSummaryBatch();
+});
+$("summary-next").addEventListener("click",() => {
+  summaryPage++;
+  renderSummaryBatch();
+});
+$("summary-close").addEventListener("click",() => summaryDialog.close());
+function copySelectedPrompt() {
+  summaryPrompt.focus();
+  summaryPrompt.select();
+  try { return document.execCommand("copy"); } catch { return false; }
+}
+async function copySummaryPrompt(openingAgent) {
+  const prompt = summaryPrompt.value;
+  const status = $("summary-status");
+  const copiedMessage = openingAgent ? "Prompt copied. Paste it into the GDR agent and send." : "Prompt copied.";
+  if (openingAgent && copySelectedPrompt()) {
+    status.textContent = copiedMessage;
+    return;
+  }
+  const policy = document.permissionsPolicy ?? document.featurePolicy;
+  if (navigator.clipboard?.writeText && policy?.allowsFeature?.("clipboard-write") !== false) {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      if (summaryDialog.open && summaryPrompt.value === prompt) status.textContent = copiedMessage;
+      return;
+    } catch {
+      if (!summaryDialog.open || summaryPrompt.value !== prompt) return;
+    }
+  }
+
+  const copied = !openingAgent && copySelectedPrompt();
+  status.textContent = copied ? copiedMessage : "Prompt selected. Press Ctrl+C or Command+C to copy it.";
+}
+$("summary-copy").addEventListener("click",() => copySummaryPrompt(false));
+$("summary-open-agent").addEventListener("click",() => copySummaryPrompt(true));
+search.addEventListener("input",render);
+range.addEventListener("change",render);
+category.addEventListener("change",render);
+for (const input of [startDate,endDate]) input.addEventListener("change",() => {
+  range.value = "custom";
+  render();
+});
+$("clear-sources").addEventListener("click",() => {
+  resetSources();
+  render();
+});
+$("select-all-peers").addEventListener("click",() => {
+  for (const [peer,option] of peerControls) {
+    selectedPeers.add(peer);
+    option.checked = true;
+  }
+  render();
+});
+$("clear-peers").addEventListener("click",() => {
+  resetPeers();
+  render();
+});
+$("clear").addEventListener("click",() => {
+  search.value = "";
+  category.value = "";
+  resetSources();
+  resetPeers();
+  range.value = defaultRanges[mode];
+  render();
+  search.focus();
+});
+function parseCSV(text) {
+  const rows = [];
+  let fields = [], field = "", quoted = false, closed = false;
+  const input = text.replace(/^\uFEFF/,"");
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quoted) {
+      if (ch === '"' && input[i+1] === '"') { field += '"'; i++; }
+      else if (ch === '"') { quoted = false; closed = true; }
+      else field += ch;
+    } else if (ch === "," || ch === "\n" || ch === "\r") {
+      fields.push(field.trim());
+      field = "";
+      closed = false;
+      if (ch !== ",") {
+        if (ch === "\r" && input[i+1] === "\n") i++;
+        if (fields.some(Boolean)) rows.push(fields);
+        fields = [];
+      }
+    } else if (ch === '"' && !field && !closed) {
+      quoted = true;
+    } else if (closed || ch === '"') {
+      throw new Error("Check the CSV quoting and try again.");
+    } else {
+      field += ch;
+    }
+  }
+  if (quoted) throw new Error("A quoted CSV field is incomplete.");
+  fields.push(field.trim());
+  if (fields.some(Boolean)) rows.push(fields);
+  return rows;
+}
+function importCSV(text) {
+  const [header,...lines] = parseCSV(text);
+  const columns = (header || []).map(value => value.toLowerCase().replace(/[_-]/g," "));
+  const required = ["date","headline","source link"].map(label => columns.indexOf(label));
+  const publisherColumn = columns.indexOf("source");
+  const timeColumn = columns.indexOf("published at");
+  const categoryColumn = columns.indexOf("category");
+  if (required.includes(-1)) throw new Error("Use CSV columns named Date, Headline, and Source Link. Add Source for syndicated articles.");
+  const counts = { added:0, updated:0, duplicate:0, invalid:0, excluded:0 };
+  for (const line of lines) {
+    const result = addArticle([...required.map(index => line[index]),line[publisherColumn],line[timeColumn],line[categoryColumn]]);
+    counts[result]++;
+  }
+  return counts;
+}
+$("import-button").addEventListener("click",() => $("import-file").click());
+$("import-file").addEventListener("change",async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const result = importCSV(await file.text());
+    if (result.added) {
+      setMode("all");
+      search.value = "";
+      category.value = "";
+      resetSources();
+      resetPeers();
+      renderSourcePicker();
+      range.value = defaultRanges.all;
+      render();
+    }
+    if (result.updated && !result.added) render();
+    if ((!result.added && !result.updated) || persist()) {
+      announce(result.added + " imported · " + result.updated + " existing rows updated · " + result.duplicate + " duplicates · " + result.invalid +
+        " invalid rows" + (result.excluded ? " · " + result.excluded + " outside archive scope" : "") +
+        (result.invalid ? ". Use YYYY-MM-DD dates and HTTPS links." : "."));
+    }
+  } catch (error) {
+    announce(error.message);
+  } finally {
+    event.target.value = "";
+  }
+});
+function csvField(value) {
+  const safe = /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
+  return '"' + safe.replace(/"/g,'""') + '"';
+}
+$("export").addEventListener("click",() => {
+  const csv = ["Date,Headline,Source Link,Source,Published At",...visible.map(item =>
+    [item.day,item.headline,item.url,publisherFor(item.source).name,
+      item.timestamp == null ? "" : new Date(item.timestamp).toISOString()].map(csvField).join(","))].join("\r\n");
+  const blob = new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = node("a");
+  link.href = url;
+  const exportName = {all:"headlines",shortlist:"shortlist","ai-shortlist":"ai-shortlist"}[mode];
+  link.download = "energy-" + exportName + "-" + todayIST() + ".csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+const refreshDialog = $("refresh-dialog");
+$("load-snapshot").addEventListener("click",()=> $("snapshot-file").click());
+$("snapshot-file").addEventListener("change", async () => {
+  const file = $("snapshot-file").files[0]; const status = $("snapshot-import-status");
+  if (!file) return;
+  try {
+    if (file.size > 10000000) throw Error("Snapshot exceeds the pilot import size limit.");
+    const raw = await file.text();
+    const value = safeSnapshot(JSON.parse(raw));
+    if (Date.parse(value.edition.updatedAt) < Date.parse(editionCoverage.updatedAt)) throw Error("Cannot replace the current edition with older data.");
+    localStorage.setItem(pilotSnapshotKey,raw);
+    status.textContent = "Snapshot validated. Reopening dashboard…";
+    location.reload();
+  } catch (error) { status.textContent = "Snapshot not loaded: " + error.message + ". The current edition was preserved."; }
+});
+
+$("refresh-button").addEventListener("click",() => refreshDialog.showModal());
+$("refresh-close").addEventListener("click",() => refreshDialog.close());
+document.addEventListener("visibilitychange",() => { if (!document.hidden) render(); });
+renderSourceDirectory();
+renderEditionCoverage();
+renderSourcePicker();
+renderFilterOptions("peer-options",peerCompanies.map(([name]) => [name,name]),selectedPeers,peerControls);
+render();
+if (saved.size) persistShortlist();
+</script>
+</body>
+</html>
