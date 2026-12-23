@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from lxml import etree, html as lh
 from event_grouping import group_archive, load_rules, VERSION as GROUPING_VERSION
 from article_identity import consolidate, identity, resolve_alias, VERSION as IDENTITY_VERSION
+from priority_retrieval import CORE_NEWS, is_priority, article_path, visible_dates, permalink_date, candidate_order, allocate_search, search_query
 try:
     from langdetect import detect, DetectorFactory
     DetectorFactory.seed = 0
@@ -37,7 +38,7 @@ def canonical(value,base=''):
         u=urlparse(urljoin(base,str(value or '')))
         if u.scheme!='https' or not u.hostname or u.username or u.password: return None
         if u.hostname in {'localhost','127.0.0.1'} or not '.' in u.hostname: return None
-        query=urlencode([(k,v) for k,v in parse_qsl(u.query,keep_blank_values=True) if not k.lower().startswith('utm_') and k.lower() not in {'fbclid','gclid'}])
+        query=urlencode([(k,v) for k,v in parse_qsl(u.query,keep_blank_values=True) if not k.lower().startswith('utm_') and k.lower() not in {'fbclid','gclid','zephr_sso_ott'}])
         return urlunparse(('https',u.netloc.lower(),u.path or '/','',query,''))
     except Exception: return None
 def host(url): return (urlparse(url).hostname or '').removeprefix('www.')
@@ -73,24 +74,27 @@ def eligible(title,source):
     if title.endswith('?') and not peer: return False
     if OUTLOOK.search(title) and not peer and not re.search(r'\b(IEA|OPEC)\b',title,re.I): return False
     if not peer and DOWNSTREAM.search(title): return False
-    return bool(peer or PRIORITY.search(title))
+    return bool(peer or PRIORITY.search(title) or (source['name']=='Norwegian Offshore Directorate' and re.search(r'\b(?:wellbore|well|discovery|discoveries|drilling|licen[cs]e|production figures|permit|continental shelf)\b',title,re.I)))
 def category(title):
     if re.search(r'\b(lng|flng|oil|natural gas|gas field|gas-fired|upstream|drill\w*|petroleum|gas storage|pipeline)\b',title,re.I): return 'Oil & Gas'
     if re.search(r'\b(wind|solar|renewab\w*|hydropower|geothermal)\b',title,re.I): return 'Renewables'
     if re.search(r'\b(hydrogen|carbon capture|ccs|ccus|battery|ammonia|nuclear|biofuel\w*)\b',title,re.I): return 'Low Carbon'
     return 'Others'
-def article_url(url,source):
+def article_url(url,source,strict=False):
     if not url or not own(url,source):return False
     path=urlparse(url).path.lower().rstrip('/')
     configured={urlparse(x).path.lower().rstrip('/') for x in [source['primary'],*source.get('alternatives',[])]}
+    if strict and is_priority(source) and not article_path(url,source):return False
+    if source['name']=='reNEWS' and not path and re.fullmatch(r'\d+',dict(parse_qsl(urlparse(url).query)).get('p','')):return True
     if not path or path in configured or re.search(r'/(?:topics?|tags?|category|categories|authors?|search|contact|about-us)(?:/|$)',path):return False
     if re.search(r'/(?:freeform)/',path):return False
     return True
 def build_row(title,url,published,lang,source,start,end):
     title=clean(title);url=canonical(url)
     p=publication(published)
-    if not article_url(url,source) or not p or not start<=p[0]<=end or len(title)<15 or len(title)>1000: return None
+    if not article_url(url,source,strict=True) or not p or not start<=p[0]<=end or len(title)<15 or len(title)>1000: return None
     if not english(title,lang) or not eligible(title,source): return None
+    if is_priority(source) and re.search(r'^(?:sign up|subscribe|read more|all news|latest news|search results|listen to|podcast\b)',title,re.I):return None
     return [p[0],title,url,source['name'],p[1],category(title)]
 def xml_text(el,names):
     for name in names:
@@ -107,9 +111,9 @@ def parse_feed(body,url,source,start,end):
     for el in tree.xpath('//*[local-name()="item" or local-name()="entry"]'):
         title=xml_text(el,['title']); pub=xml_text(el,['pubDate','published','date'])
         p=publication(pub)
-        if p: dated.append(p[0])
         links=el.xpath('./*[local-name()="link"]')
         target=next((x.get('href') or clean(''.join(x.itertext())) for x in links if x.get('rel','alternate')=='alternate'), '')
+        if p and article_url(canonical(target,url),source,strict=True):dated.append(p[0])
         row=build_row(title,canonical(target,url),pub,el.get('{http://www.w3.org/XML/1998/namespace}lang',lang),source,start,end)
         if row: rows.append(row)
     return rows,dated
@@ -120,15 +124,33 @@ def graph(obj):
         yield obj
         for key in ['@graph','itemListElement','item','mainEntity','hasPart']:
             if key in obj: yield from graph(obj[key])
-def parse_html(body,url,source,start,end):
+def parse_html(body,url,source,start,end,article_only=False):
     try: doc=lh.fromstring(body)
     except (etree.ParserError,ValueError): return [],[],[],[]
     lang=doc.get('lang','') or ''
     rows=[];dated=[];feeds=[];candidates=[]
+    priority=is_priority(source)
+    target_page=canonical(next(iter(doc.xpath('//link[@rel="canonical"]/@href')),url),url)
+    def same_article(u):
+        # Query variants are common; publisher stable paths must match.
+        return bool(u and (u==canonical(url) or u==target_page or
+            (host(u)==host(url) and urlparse(u).path.rstrip('/')==urlparse(url).path.rstrip('/') and urlparse(u).path!='/')))
+    def accepted_url(u):
+        return article_url(u,source,strict=True) and (not article_only or same_article(u))
     for x in doc.xpath('//link[@href]'):
         if 'alternate' in (x.get('rel') or '').lower() and any(y in (x.get('type') or '').lower() for y in ('rss','atom')):
             u=canonical(x.get('href'),url)
             if u and own(u,source): feeds.append(u)
+    # Follow publisher-advertised feeds and explicit next-page links, not guessed page numbers.
+    if priority and not article_only:
+        for a in doc.xpath('//a[@href]|//link[@href]'):
+            u=canonical(a.get('href'),url)
+            if not u or not own(u,source) or u==url:continue
+            rel=(a.get('rel') or '').lower()
+            label=clean(' '.join(a.itertext())).lower()
+            path=urlparse(u).path.lower()
+            if 'next' in rel.split() or label in {'next','next page','›','»'} or re.search(r'(?:/feed(?:s)?/|/rss/|\.rss$|\.xml$)',path):
+                if not article_url(u,source,strict=True):feeds.append(u)
     for script in doc.xpath('//script[contains(@type,"ld+json")]'):
         try: data=json.loads(script.text or '')
         except (ValueError,TypeError):continue
@@ -137,7 +159,7 @@ def parse_html(body,url,source,start,end):
             if not types & ARTICLE_TYPES:continue
             title=o.get('headline') or o.get('name'); published=o.get('datePublished'); target=o.get('url') or o.get('mainEntityOfPage')
             if isinstance(target,dict):target=target.get('@id') or target.get('url')
-            if not target: continue
+            if not target or not accepted_url(canonical(target,url)): continue
             p=publication(published)
             if p: dated.append(p[0])
             row=build_row(title,canonical(target,url),published,o.get('inLanguage') or lang,source,start,end)
@@ -147,13 +169,67 @@ def parse_html(body,url,source,start,end):
             val=doc.xpath('//meta[@property=$n or @name=$n or @itemprop=$n]/@content',n=name)
             if val:return val[0]
         return ''
-    published=meta('article:published_time','datePublished','pubdate','publish-date','publication_date','parsely-pub-date')
+    published=meta('article:published_time','datePublished','pubdate','publish-date','publication_date','parsely-pub-date','DC.date.issued','dcterms.issued')
     target=next(iter(doc.xpath('//link[@rel="canonical"]/@href')),url)
     p=publication(published)
-    if p:dated.append(p[0])
+    if p and accepted_url(canonical(target,url)):dated.append(p[0])
     row=build_row(meta('og:title','twitter:title','headline') or clean(' '.join(doc.xpath('//h1//text()'))),canonical(target,url),published,lang,source,start,end)
-    if row:rows.append(row)
+    if row and accepted_url(row[2]):rows.append(row)
     # Article links in dated lists: only associated <time datetime> is used.
+    if priority:
+        # Article-only metadata: <time>, explicitly labelled publish-date elements, or a dated publisher permalink.
+        # Never derive a date from a related card, modified time, or page-wide copyright text.
+        if article_only and accepted_url(target_page) and not rows:
+            headline=meta('og:title','twitter:title','headline') or clean(' '.join(doc.xpath('//h1//text()')))
+            stamps=set()
+            for el in doc.xpath('//header//time[@datetime]|//main//h1/following-sibling::time[@datetime]|//time[@itemprop="datePublished"]|//*[@itemprop="datePublished"]|//*[contains(translate(@class,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"publish-date") or contains(translate(@class,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"published-date")]'):
+                raw=el.get('datetime') or el.get('content') or clean(' '.join(el.itertext()))
+                p=publication(raw)
+                if p:stamps.add(p[0])
+                else:stamps.update(visible_dates(raw,source))
+            if len(stamps)==1:
+                stamp=next(iter(stamps))
+            else:stamp=permalink_date(target_page,source) if not stamps else ''
+            r=build_row(headline,target_page,stamp,lang,source,start,end)
+            if r:rows.append(r);dated.append(r[0])
+        if article_only:return rows,dated,[],[]
+        # Find the nearest single-article container for visible dates, including newsroom cards.
+        # Grouping a page of articles into one date would introduce false publication dates.
+        anchors={}
+        for a in doc.xpath('//a[@href]'):
+            u=canonical(a.get('href'),url);title=clean(' '.join(a.itertext()))
+            if not accepted_url(u) or not 15<=len(title)<=300 or not eligible(title,source):continue
+            if u==canonical(url):continue
+            if u not in anchors or len(title)>len(anchors[u][0]):anchors[u]=(title,a)
+        for u,(title,a) in anchors.items():
+            candidates.append(u)
+            stamp=''
+            node=a
+            for _ in range(5):
+                if node is None or node.tag in {'body','html','main','nav','footer'}:break
+                links={canonical(x.get('href'),url) for x in node.xpath('.//a[@href]') if article_url(canonical(x.get('href'),url),source,strict=True)}
+                if links-{u}:break
+                stamps=set()
+                for el in node.xpath('.//time[@datetime]|.//*[@itemprop="datePublished"]'):
+                    raw=el.get('datetime') or el.get('content') or clean(' '.join(el.itertext()))
+                    p=publication(raw)
+                    if p:stamps.add(p[0])
+                # For visible-text dates require a compact, single-card container.
+                if not stamps:
+                    content=clean(' '.join(node.xpath('.//text()[not(ancestor::a)]')))
+                    if node is not a and len(content)<=1200:stamps=visible_dates(content,source)
+                if len(stamps)==1:stamp=next(iter(stamps));break
+                if len(stamps)>1:break
+                node=node.getparent()
+            stamp=stamp or permalink_date(u,source)
+            if stamp:
+                dated.append(stamp)
+                r=build_row(title,u,stamp,lang,source,start,end)
+                if r:rows.append(r)
+        # Dedup exact URLs; priority date-bearing newer records first.
+        candidates=sorted(dict.fromkeys(candidates),key=lambda u:candidate_order(u,source),reverse=True)
+        return list({r[2]:r for r in rows}.values()),dated,list(dict.fromkeys(feeds)),candidates
+    if article_only:return rows,dated,[],[]
     for block in doc.xpath('//article|//li[.//time[@datetime]]'):
         stamp=next(iter(block.xpath('.//time[@datetime]/@datetime')), '')
         if not stamp:continue
@@ -184,8 +260,7 @@ def search_fallback(source,start,end,api_key,known):
     if not api_key: return [],['Indexed news API not configured (BRAVE_SEARCH_API_KEY); fallback remains outstanding.']
     out=[];notes=[]
     # One bounded query per source and cycle, plus direct article publication metadata validation.
-    query='site:'+host(source['primary'])+' energy oil gas LNG power renewables'
-    if source.get('peer'):query='site:'+host(source['primary'])+' '+source['name']
+    query=search_query(source)
     try:
         params=urlencode({'q':query,'freshness':start+'to'+end,'search_lang':'en','count':20})
         body,_=fetch('https://api.search.brave.com/res/v1/news/search?'+params,headers={'X-Subscription-Token':api_key,'Accept':'application/json'})
@@ -194,13 +269,17 @@ def search_fallback(source,start,end,api_key,known):
         attempts=0
         for r in results[:20]:
             u=canonical(r.get('url'))
-            if not u or not own(u,source) or u in known: continue
+            if not article_url(u,source,strict=True) or u in known: continue
             if attempts>=5:break
             attempts+=1
             known.add(u)
             try:
-                b,actual=fetch(u,timeout=8);rr,_,_,_=parse_html(b,actual,source,start,end)
+                b,actual=fetch(u,timeout=8);rr,_,_,_=parse_html(b,actual,source,start,end,article_only=True)
                 out.extend(rr)
+                if not rr:
+                    stamp=permalink_date(u,source)
+                    row=build_row(r.get('title'),u,stamp,'en',source,start,end)
+                    if row:out.append(row);notes.append('Headline/link-only (publisher permalink): '+u)
             except Exception as e:
                 # Reuters/Bloomberg use date-bearing article-level permalinks. Accept exact publisher search metadata
                 # only when the specific path contains an unambiguous ISO date.
@@ -211,19 +290,76 @@ def search_fallback(source,start,end,api_key,known):
                 notes.append('Article metadata unverified: '+u+' ('+type(e).__name__+')')
         return out,notes
     except Exception as e:return [],['Indexed news search failed: '+safe_error(e)]
+def public_index_fallback(results,sources,start,end,existing):
+    """One public GDELT discovery query per refresh. Index 'seendate' is not publication evidence.
+    Only original publisher URLs are accepted; requests do not bypass access restrictions.
+    """
+    selected=[s for s in sources if s['name'] in CORE_NEWS]
+    if not selected:return results
+    by_name={x[0]:x for x in results}
+    selected=[s for s in selected if s['name'] in by_name]
+    domains=sorted({host(s['primary']) for s in selected})
+    query='('+' OR '.join('domain:'+d for d in domains)+') (energy OR oil OR gas OR LNG OR power OR wind OR solar OR drilling OR hydrogen) sourcelang:english'
+    args=urlencode({'query':query,'mode':'artlist','format':'json','maxrecords':150,'timespan':'1week','sort':'datedesc'})
+    try:
+        b,_=fetch('https://api.gdeltproject.org/api/v2/doc/doc?'+args,timeout=10,headers={'Accept':'application/json'})
+        articles=json.loads(b).get('articles')
+        if not isinstance(articles,list):raise ValueError('unexpected public index response')
+    except Exception as e:
+        for s in selected:by_name[s['name']][3].append('Public GDELT index fallback: '+safe_error(e))
+        return results
+    known=set(existing)|{r[2] for x in results for r in x[1]}
+    candidates={s['name']:[] for s in selected}
+    for item in articles:
+        u=canonical(item.get('url'));title=clean(item.get('title'))
+        for s in selected:
+            if article_url(u,s,strict=True) and eligible(title,s):
+                candidates[s['name']].append((u,title))
+                break
+    deadline=time.monotonic()+65
+    for s in selected:
+        name=s['name'];_,rows,status,notes,usable=by_name[name];new=[];attempts=0;blocked=set()
+        for u,title in dict.fromkeys(candidates[name]):
+            if u in known:continue
+            stamp=permalink_date(u,s)
+            if stamp:
+                row=build_row(title,u,stamp,'en',s,start,end)
+                if row:new.append(row);known.add(u);notes.append('Public index, headline/link-only (publisher permalink): '+u)
+                continue
+            if attempts>=3 or time.monotonic()>=deadline or host(u) in blocked:continue
+            attempts+=1
+            try:
+                b,actual=fetch(u,timeout=5)
+                if not own(actual,s):continue
+                rr,_,_,_=parse_html(b,actual,s,start,end,article_only=True)
+                for row in rr:
+                    if row[2] not in known:new.append(row);known.add(row[2])
+            except Exception as e:
+                notes.append('Public index metadata '+u+': '+safe_error(e))
+                if isinstance(e,HTTPError) and e.code==429:blocked.add(host(u))
+        notes.append(f'Public GDELT index: {len(candidates[name])} source candidates, {attempts} metadata checks, {len(new)} new dated records; index coverage not certified.')
+        by_name[name]=(name,rows+new,'Limited' if new else status,notes,usable or bool(new))
+    return [by_name[x[0]] for x in results]
+
 def safe_error(e):
     if isinstance(e,HTTPError):return 'HTTP '+str(e.code)
     if isinstance(e,URLError):return 'network error: '+str(e.reason)[:120]
     return type(e).__name__+': '+str(e)[:120]
-def source_run(source,start,end,existing,api_key):
+def source_run(source,start,end,existing,api_key,search_configured=False):
     rows=[];dates=[];notes=[];seen=set();candidates=[];routes=[source['primary'],*source.get('alternatives',[])]
-    deadline=time.monotonic()+65
-    while routes and len(seen)<5 and time.monotonic()<deadline:
+    primary=is_priority(source)
+    deadline=time.monotonic()+(100 if primary else 65)
+    direct_deadline=deadline-(20 if api_key else 0)
+    route_cap=12 if primary else 5
+    metadata_cap=16 if primary else 5
+    blocked_hosts=set()
+    while routes and len(seen)<route_cap and time.monotonic()<direct_deadline:
         url=routes.pop(0)
         if url in seen:continue
         seen.add(url)
+        if host(url) in blocked_hosts:continue
         try:
-            body,actual=fetch(url)
+            body,actual=fetch(url,timeout=8)
             if not own(actual,source): raise ValueError('redirect outside configured publisher')
             parsed=parse_feed(body,actual,source,start,end)
             if parsed is not None:
@@ -232,24 +368,35 @@ def source_run(source,start,end,existing,api_key):
                 found,d,feeds,links=parse_html(body,actual,source,start,end)
                 rows+=found;dates+=d;routes+=feeds;candidates+=links
                 notes.append(f'Listing {url}: {len(found)} eligible dated records; {len(links)} candidate links; {len(feeds)} discovered feed routes.')
-        except Exception as e:notes.append(f'{url}: {safe_error(e)}')
+        except Exception as e:
+            notes.append(f'{url}: {safe_error(e)}')
+            if isinstance(e,HTTPError) and e.code==429:blocked_hosts.add(host(url))
     known=set(existing)|{r[2] for r in rows};checked=0
-    for u in dict.fromkeys(candidates):
-        if checked>=5 or time.monotonic()>=deadline: break
-        if u in known:continue
+    ordered=list(dict.fromkeys(candidates))
+    if primary:ordered.sort(key=lambda u:candidate_order(u,source),reverse=True)
+    for u in ordered:
+        if checked>=metadata_cap or time.monotonic()>=direct_deadline: break
+        if u in known or host(u) in blocked_hosts:continue
+        known_date=candidate_order(u,source)
+        if primary and known_date and known_date<start:continue
         known.add(u);checked+=1
         try:
-            b,actual=fetch(u,timeout=8); rr,dd,_,_=parse_html(b,actual,source,start,end); rows+=rr;dates+=dd
+            b,actual=fetch(u,timeout=6); rr,dd,_,_=parse_html(b,actual,source,start,end,article_only=True); rows+=rr;dates+=dd
             notes.append(f'Metadata {u}: {len(rr)} eligible.')
-        except Exception as e:notes.append(f'Metadata {u}: {safe_error(e)}')
-    if time.monotonic()<deadline:
+        except Exception as e:
+            notes.append(f'Metadata {u}: {safe_error(e)}')
+            if isinstance(e,HTTPError) and e.code==429:blocked_hosts.add(host(u))
+    if api_key and time.monotonic()<deadline:
         found,n=search_fallback(source,start,end,api_key,known);rows+=found;notes+=n
-    else:notes.append('Indexed fallback not executed: source time budget exhausted.')
+    elif api_key:notes.append('Indexed fallback not executed: source time budget exhausted.')
+    elif search_configured:notes.append('Indexed fallback deferred: rotating priority request budget.')
+    else:notes.append('Indexed news API not configured (BRAVE_SEARCH_API_KEY); fallback remains outstanding.')
+
     unique={r[2]:r for r in rows}
     # Partial generic extraction is not proof of a complete publisher inventory.
     usable=bool(unique) or any(start<=d<=end for d in dates)
     status='Limited' if usable or dates else 'Unavailable'
-    notes.append('Pilot: full channel, pagination and historical gap reconciliation not certified; source checkpoint not advanced.')
+    notes.append(f'Retrieval: {len(seen)} route attempts; {checked} article checks; {len(unique)} distinct eligible records. Full inventory and gap reconciliation not certified.')
     return source['name'],list(unique.values()),status,notes,usable
 def load_snapshot(path):
     if path.exists():return json.loads(path.read_text(encoding='utf-8'))
@@ -370,17 +517,21 @@ def main():
     day=dt.datetime.now(IST).date();start=(day-dt.timedelta(days=6)).isoformat();end=day.isoformat();stamp=now_iso()
     if not args.seed_only:
         selected=[s for s in sources if args.mode=='all' or s['priority']]
+        selected.sort(key=lambda s:(0 if s['name'] in CORE_NEWS else 1 if s.get('peer') else 2))
         existing={r[2] for r in snapshot['articles']} | set(snapshot['edition'].get('articleAliases',{}))
         api_key=os.environ.get('BRAVE_SEARCH_API_KEY','')
+        search_sources,search_state=allocate_search(selected,snapshot.get('retrievalState'),day,bool(api_key))
         results=[]
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            jobs={pool.submit(source_run,s,start,end,existing,api_key):s for s in selected}
+            jobs={pool.submit(source_run,s,start,end,existing,api_key if s['name'] in search_sources else '',bool(api_key)):s for s in selected}
             for future in concurrent.futures.as_completed(jobs):
                 s=jobs[future]
                 try: r=future.result()
                 except Exception as e:r=(s['name'],[],'Unavailable',['Collector exception: '+safe_error(e)],False)
                 results.append(r);print(s['name'],r[2],len(r[1]),flush=True)
+        results=public_index_fallback(results,selected,start,end,existing)
         snapshot=merge(snapshot,results,sources,stamp,start,end)
+        snapshot['retrievalState']=search_state
     validate(snapshot,names)
     e=snapshot['edition']; data=json.dumps(snapshot,ensure_ascii=False,separators=(',',':')).encode('utf-8')
     # Publish a single coherent JSON snapshot; CSVs are derived from that snapshot.

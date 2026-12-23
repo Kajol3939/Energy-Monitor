@@ -29,7 +29,10 @@
     "priority": true,
     "peer": false,
     "alternatives": [
-      "https://www.upstreamonline.com/latest-news"
+      "https://www.upstreamonline.com/field_development",
+      "https://www.upstreamonline.com/lng",
+      "https://www.upstreamonline.com/exploration",
+      "https://www.upstreamonline.com/production"
     ]
   },
   {
@@ -37,7 +40,9 @@
     "primary": "https://www.reuters.com/sectors/energy",
     "priority": true,
     "peer": false,
-    "alternatives": []
+    "alternatives": [
+      "https://www.reuters.com/business/energy/"
+    ]
   },
   {
     "name": "Reuters Sustainable Business",
@@ -88,7 +93,9 @@
     "primary": "https://renewablesnow.com/",
     "priority": true,
     "peer": false,
-    "alternatives": []
+    "alternatives": [
+      "https://www.renewablesnow.com/feeds/"
+    ]
   },
   {
     "name": "reNEWS",
@@ -148,11 +155,16 @@
   },
   {
     "name": "Norwegian Offshore Directorate",
-    "primary": "https://www.sodir.no/en/whats-new/",
+    "primary": "https://www.sodir.no/en/whats-new/news/",
     "priority": true,
     "peer": false,
     "alternatives": [
-      "https://www.sodir.no/en/whats-new/news/"
+      "https://www.sodir.no/en/whats-new/news/rss/exploration-drilling-results/",
+      "https://www.sodir.no/en/whats-new/news/rss/drilling-permits/",
+      "https://www.sodir.no/en/whats-new/news/rss/production-figures/",
+      "https://www.sodir.no/en/whats-new/news/rss/general-news/",
+      "https://www.sodir.no/en/whats-new/news/",
+      "https://www.sodir.no/en/whats-new/news/rss/"
     ]
   },
   {
@@ -176,14 +188,18 @@
     "primary": "https://www.shell.com/news-and-insights/newsroom/news-and-media-releases.html",
     "priority": true,
     "peer": true,
-    "alternatives": []
+    "alternatives": [
+      "https://www.shell.com/news-and-insights/newsroom.html"
+    ]
   },
   {
     "name": "Chevron",
     "primary": "https://www.chevron.com/newsroom/",
     "priority": true,
     "peer": true,
-    "alternatives": []
+    "alternatives": [
+      "https://chevroncorp.gcs-web.com/news-releases/"
+    ]
   },
   {
     "name": "ExxonMobil",
@@ -222,14 +238,18 @@
     "primary": "https://orsted.com/en/media/news",
     "priority": true,
     "peer": true,
-    "alternatives": []
+    "alternatives": [
+      "https://orsted.com/en/media"
+    ]
   },
   {
     "name": "Aker BP",
     "primary": "https://akerbp.com/en/news/?filter=release",
     "priority": true,
     "peer": true,
-    "alternatives": []
+    "alternatives": [
+      "https://akerbp.com/en/news/"
+    ]
   },
   {
     "name": "Equinor",
