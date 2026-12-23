@@ -201,16 +201,21 @@ def score(a,b,freq,pair_freq,n):
 def group_archive(rows, edition, rules):
     """Return disjoint groups of URLs, preserving reviewed exceptions and story updates."""
     signatures=[signature(r) for r in rows]
-    by_url={canonical_url(s.row[2]):i for i,s in enumerate(signatures)}
+    aliases={canonical_url(x):canonical_url(y) for x,y in edition.get('articleAliases',{}).items()}
+    def mapped(url):
+        url=canonical_url(url)
+        return aliases.get(url,url)
+    by_url={mapped(s.row[2]):i for i,s in enumerate(signatures)}
     explicit=set()
     def add_separate(x,y):
-        i,j=by_url.get(canonical_url(x)),by_url.get(canonical_url(y))
+        i,j=by_url.get(mapped(x)),by_url.get(mapped(y))
         if i is not None and j is not None and i!=j:explicit.add(frozenset((i,j)))
     for a,b in rules.get('separate',[]):add_separate(a,b)
     earlier={}
     for record in [*rules.get('updates',[]),*edition.get('storyUpdates',[])]:
         if len(record)>=2:
-            a,b=map(canonical_url,record[:2]);earlier[a]=b
+            a,b=map(mapped,record[:2]);
+            if a!=b:earlier[a]=b
     for a in earlier:
         visited=set();b=earlier[a]
         while b!=a and b not in visited:
@@ -231,7 +236,7 @@ def group_archive(rows, edition, rules):
     # Editorial-reviewed links first; only split to honor explicit separate pairs
     # or follow-up chains, not a noisy headline heuristic.
     for group in [*rules.get('same',[]),*rules.get('baseline',[])]:
-        members=sorted({by_url[canonical_url(u)] for u in group if canonical_url(u) in by_url})
+        members=sorted({by_url[mapped(u)] for u in group if mapped(u) in by_url})
         partitions=[]
         for i in members:
             if not any(merge(j,i) for j in partitions):partitions.append(i)

@@ -314,6 +314,8 @@ function safeSnapshot(value) {
   }
   for (const r of ed.sources) if (!Array.isArray(r) || r.length !== 5 || !["Checked","Limited","Unavailable"].includes(r[1]) || !validURL(r[3])) throw Error("Invalid source coverage.");
   if (!Array.isArray(ed.coverageGroups) || !Array.isArray(ed.storyUpdates) || !Array.isArray(ed.retiredArchiveUrls)) throw Error("Missing editorial metadata.");
+  if (ed.articleAliases && (typeof ed.articleAliases !== "object" || Array.isArray(ed.articleAliases) ||
+      Object.entries(ed.articleAliases).some(([a,b])=>!validURL(a)||urls.has(a)||!urls.has(b)))) throw Error("Invalid article alias map.");
   return value;
 }
 let pilotDataOrigin = "GitHub-published edition";
@@ -361,19 +363,58 @@ function validDate(value) {
   const parsed = new Date(value + "T00:00:00Z");
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
 }
-function importerURL(value) {
+function rawArticleURL(value) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password) return null;
     url.hash = "";
     for (const key of [...url.searchParams.keys()]) {
-      if (/^utm_/i.test(key)) url.searchParams.delete(key);
+      if (/^utm_/i.test(key) || /^(fbclid|gclid)$/i.test(key)) url.searchParams.delete(key);
     }
     return url;
   } catch { return null; }
 }
+// Published alias maps preserve bookmarks and starred links when a publisher
+// exposes the same article through several category paths.
+const publishedAliases = new Map(Object.entries(editionCoverage.articleAliases || {})
+  .map(([a,b])=>[rawArticleURL(a)?.href,rawArticleURL(b)?.href]).filter(([a,b])=>a&&b&&a!==b));
+function publisherArticleID(url) {
+  const host=url.hostname.toLowerCase().replace(/^www\./,""), path=url.pathname.replace(/\/$/,"");
+  const uuid="[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+  const rules={
+    "upstreamonline.com": /\/(2-1-\d+)$/i,
+    "hydrogeninsight.com": /\/(2-1-\d+)$/i,
+    "ft.com": new RegExp("/content/("+uuid+")$","i"),
+    "energyintel.com": new RegExp("/("+uuid+")$","i"),
+    "economictimes.indiatimes.com": /\/articleshow\/(\d+)\.cms$/i,
+    "rigzone.com": /-(\d+)-article$/i,
+    "renewablesnow.com": /\/news\/[^/]+-(\d{6,})$/i,
+    "reuters.com": /\/([^/]+-\d{4}-\d{2}-\d{2})$/i,
+    "bloomberg.com": /\/news\/articles\/(\d{4}-\d{2}-\d{2}\/[^/]+)$/i
+  };
+  const match=Object.hasOwn(rules,host)?rules[host].exec(path):null;
+  return match ? host+":"+match[1].toLowerCase() : null;
+}
+const articleIdentityURLs=new Map();
+for(const row of starter){
+  const u=rawArticleURL(row[2]); if(!u)continue;
+  const key=publisherArticleID(u);
+  if(key&&!articleIdentityURLs.has(key))articleIdentityURLs.set(key,u.href);
+}
+function importerURL(value) {
+  let u=rawArticleURL(value);if(!u)return null;
+  const seen=new Set();
+  while(publishedAliases.has(u.href)&&!seen.has(u.href)){
+    seen.add(u.href);u=new URL(publishedAliases.get(u.href));
+  }
+  const id=publisherArticleID(u);
+  return id&&articleIdentityURLs.has(id)?new URL(articleIdentityURLs.get(id)):u;
+}
+// Older localStorage accounts may still contain the removed URL.
+const migratedSaved=[...saved].map(value=>importerURL(value)?.href).filter(Boolean);
+saved.clear(); migratedSaved.forEach(url=>saved.add(url));
 const retiredArchiveUrls = new Set((editionCoverage.retiredArchiveUrls || [])
-  .map(value => importerURL(value)?.href).filter(Boolean));
+  .map(value => rawArticleURL(value)?.href).filter(u=>u&&!publishedAliases.has(u)));
 function matchesHost(host, domain) { return host === domain || host.endsWith("." + domain); }
 const sourceEntries = Object.entries(sources);
 const sourceIdsByName = new Map(sourceEntries.map(([id,publisher]) => [publisher.name.toLowerCase(),id]));
@@ -451,9 +492,13 @@ function addArticle(entry, shortlistOnly = false) {
     if (hasNewTime) existing.timestamp = timestamp;
     if (hasNewCategory) existing.category = existing.verifiedCategory = verifiedCategory;
     if (manualAdded === true) existing.manualAdded = true;
+    if (!existing.aiSelection && aiSelection && Number.isSafeInteger(aiSelection.rank) &&
+        aiSelection.rank > 0 && typeof aiSelection.reason === "string" && aiSelection.reason.trim()) existing.aiSelection=aiSelection;
     return hasNewTime || hasNewCategory ? "updated" : "duplicate";
   }
   const source = resolveSource(sourceValue,url);
+  const publisherID=publisherArticleID(url);
+  if(publisherID&&!articleIdentityURLs.has(publisherID))articleIdentityURLs.set(publisherID,key);
   articles.set(key,{
     day, headline:headline.trim(), url:key, source, hostname:url.hostname, timestamp,
     peers:peersForArticle(headline,publisherFor(source).name),

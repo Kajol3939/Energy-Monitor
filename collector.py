@@ -10,6 +10,7 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 from lxml import etree, html as lh
 from event_grouping import group_archive, load_rules, VERSION as GROUPING_VERSION
+from article_identity import consolidate, identity, resolve_alias, VERSION as IDENTITY_VERSION
 try:
     from langdetect import detect, DetectorFactory
     DetectorFactory.seed = 0
@@ -273,6 +274,12 @@ def validate(snapshot,source_names):
             if any(u not in seen or u in grouped for u in group):
                 raise ValueError('overlapping or unknown event member')
             grouped.update(group)
+    if e.get('articleIdentityVersion')==IDENTITY_VERSION:
+        keys=[identity(r) for r in snapshot['articles']]
+        if len(keys)!=len(set(keys)):raise ValueError('duplicate publisher article identity')
+        aliases=e.get('articleAliases',{})
+        if not isinstance(aliases,dict) or any(not canonical(u) or u in seen or v not in seen for u,v in aliases.items()):
+            raise ValueError('invalid article alias mapping')
 def atomic(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     fd,tmp=tempfile.mkstemp(dir=path.parent,prefix='.tmp-')
@@ -320,7 +327,11 @@ def merge(snapshot,results,sources,stamp,start,end):
             if source.get('peer') or PEERS.search(r[1]) or (PRIORITY.search(r[1]) and MATERIAL.search(r[1])):
                 r=r+[{'rank':next_rank,'reason':'Pilot rules: peer or potentially material energy development; editorial verification pending.'}];next_rank+=1
             articles[r[2]]=r;canonical_seen.add(url);added+=1
-    all_rows=sorted(articles.values(),key=lambda r:(r[0],r[4] or '',r[2]),reverse=True)
+    distinct,alias_map=consolidate(list(articles.values()),old.get('articleAliases',{}),baseline_urls,{r[2] for r in snapshot['articles']})
+    suppressed=len(articles)-len(distinct)
+    existing_urls={r[2] for r in snapshot['articles']}
+    added=sum(r[2] not in existing_urls for r in distinct)
+    all_rows=sorted(distinct,key=lambda r:(r[0],r[4] or '',r[2]),reverse=True)
     if fresh:
         e={**old,'updatedAt':stamp,'start':start,'end':end,'additionalHeadlines':sum(start<=r[0]<=end and r[3] not in old_status for r in all_rows)}
     else:
@@ -336,10 +347,22 @@ def merge(snapshot,results,sources,stamp,start,end):
         coverage.append([name,status,str(sum(e['start']<=r[0]<=e['end'] and r[3]==name for r in all_rows)),source['primary'],note])
     e['sources']=coverage
     if retired:e['retiredArchiveUrls']=list(dict.fromkeys([*e.get('retiredArchiveUrls',[]),*retired]))
+    e['articleAliases']=alias_map
+    e['articleIdentityVersion']=IDENTITY_VERSION
+    # Rewrite update endpoints to the active article; never display a story
+    # update pointing back to an alias of itself.
+    active={r[2] for r in all_rows}
+    updates=[];seen_updates=set()
+    for update in e.get('storyUpdates',[]):
+        if len(update)<3:continue
+        a,b=resolve_alias(update[0],alias_map),resolve_alias(update[1],alias_map)
+        if a in active and b in active and a!=b and (a,b) not in seen_updates:
+            updates.append([a,b,*update[2:]]);seen_updates.add((a,b))
+    e['storyUpdates']=updates
     e['coverageGroups']=group_archive(all_rows,e,load_rules())
     e['groupingVersion']=GROUPING_VERSION
     e['groupedAt']=stamp
-    return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'removedIneligiblePilotRows':len(retired),'freshEvidence':fresh,'status':'PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE','sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'routes':notes} for n,rows,st,notes,u in results}}}
+    return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'removedIneligiblePilotRows':len(retired),'duplicateArticleRowsConsolidated':suppressed,'freshEvidence':fresh,'status':'PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE','sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'routes':notes} for n,rows,st,notes,u in results}}}
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['all','priority'],default='all');ap.add_argument('--output',type=Path,default=ROOT/'data');ap.add_argument('--seed-only',action='store_true'); args=ap.parse_args()
     sources=json.loads((ROOT/'sources.json').read_text(encoding='utf-8'));names=[s['name'] for s in sources]
@@ -347,7 +370,7 @@ def main():
     day=dt.datetime.now(IST).date();start=(day-dt.timedelta(days=6)).isoformat();end=day.isoformat();stamp=now_iso()
     if not args.seed_only:
         selected=[s for s in sources if args.mode=='all' or s['priority']]
-        existing={r[2] for r in snapshot['articles']}
+        existing={r[2] for r in snapshot['articles']} | set(snapshot['edition'].get('articleAliases',{}))
         api_key=os.environ.get('BRAVE_SEARCH_API_KEY','')
         results=[]
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:

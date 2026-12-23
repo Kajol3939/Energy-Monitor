@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - collector.py
+      - article_identity.py
       - event_grouping.py
       - data/editorial_groups.json
       - sources.json
