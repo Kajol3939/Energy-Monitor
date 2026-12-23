@@ -24,6 +24,11 @@ class CollectorTests(unittest.TestCase):
         body=b'<html lang="en"><head><meta property="og:title" content="Company approves major new offshore wind project"><meta property="article:modified_time" content="2026-12-23"></head></html>'
         r,*_=c.parse_html(body,SOURCE['primary'],SOURCE,'2026-12-17','2026-12-23')
         self.assertEqual(r,[])
+    def test_market_reports_and_topic_pages_excluded(self):
+        for title in ['Natural Gas Spot Prices, December 22, 2026','Gas and LNG Markets, Dec. 22, 2026','Falling energy prices, reversal in global rate hikes could limit further RBI rate hikes','LNG Market Evolution Quarterly, Q4 26']:
+            self.assertFalse(c.eligible(title,SOURCE), title)
+        self.assertFalse(c.article_url('https://energy.example.com/topics/increase-energy-production',SOURCE))
+        self.assertTrue(c.eligible('Company approves major new offshore wind project',SOURCE))
     def test_non_english(self):
         self.assertFalse(c.english('Un proyecto de energia solar en construccion','es'))
     def test_seed_and_no_fresh_result(self):

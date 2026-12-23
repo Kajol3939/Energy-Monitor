@@ -23,6 +23,8 @@ PRIORITY=re.compile(r'\b(oil|gas|lng|flng|petroleum|exploration|drill\w*|offshor
 MATERIAL=re.compile(r'\b(award\w*|discover\w*|approv\w*|permit\w*|invest\w*|acqui\w*|merg\w*|contract\w*|project\w*|capacity|launch\w*|commission\w*|start\w*|deal\w*|agreement\w*|licen[cs]\w*|auction\w*|tender\w*|regulat\w*|appoint\w*|strateg\w*|build\w*|expand\w*|finance\w*|financing|milestone|production)\b',re.I)
 DOWNSTREAM=re.compile(r'\b(refin\w*|gasoline|petrol|retail fuel|service station|marketing margin)\b',re.I)
 PRICE=re.compile(r'\b(prices? (?:rise|fall|slip|jump|dip|surge|drop|gain|edge|extend|climb|settle)|futures (?:rise|fall|slip|jump)|price forecast|market wrap|daily market)\b',re.I)
+MARKET_SERIES=re.compile(r"\b(spot prices|spot cash|spark spreads?|natural gas futures|oil prices?,? (?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)|(?:gas and lng markets|renewable energy|gas needed to replace offline nuclear capacity),? (?:dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)|energy and equity market data|market evolution quarterly|price impacts|(?:weigh|impact|pressure|lift|boost) on (?:oil|gas|lng|power) prices|falling energy prices|market outlook|market forecast|price outlook)\b",re.I)
+OUTLOOK=re.compile(r'\b(?:installations|demand|consumption|market|prices?) (?:may|could|will likely) (?:slow|rise|fall|grow|decline|increase|decrease)\b',re.I)
 PEERS=re.compile(r'\b(totalenergies|bp|shell|chevron|exxonmobil|exxon mobil|eni|iberdrola|rwe|orsted|ørsted|aker bp|equinor)\b',re.I)
 REGULATORY=re.compile(r'\b(uk|united kingdom|britain|norway|norwegian)\b',re.I)
 ARTICLE_TYPES={'NewsArticle','Article','ReportageNewsArticle','PressRelease','BlogPosting'}
@@ -65,7 +67,8 @@ def english(title,lang=''):
     return bool(lang and re.match(r'^en(?:[-_]|$)',lang,re.I))
 def eligible(title,source):
     peer=source.get('peer') or PEERS.search(title)
-    if PRICE.search(title): return False
+    if PRICE.search(title) or MARKET_SERIES.search(title): return False
+    if OUTLOOK.search(title) and not peer and not re.search(r'\b(IEA|OPEC)\b',title,re.I): return False
     if not peer and DOWNSTREAM.search(title): return False
     return bool(peer or PRIORITY.search(title))
 def category(title):
@@ -73,10 +76,17 @@ def category(title):
     if re.search(r'\b(wind|solar|renewab\w*|hydropower|geothermal)\b',title,re.I): return 'Renewables'
     if re.search(r'\b(hydrogen|carbon capture|ccs|ccus|battery|ammonia|nuclear|biofuel\w*)\b',title,re.I): return 'Low Carbon'
     return 'Others'
+def article_url(url,source):
+    if not url or not own(url,source):return False
+    path=urlparse(url).path.lower().rstrip('/')
+    configured={urlparse(x).path.lower().rstrip('/') for x in [source['primary'],*source.get('alternatives',[])]}
+    if not path or path in configured or re.search(r'/(?:topics?|tags?|category|categories|authors?|search|contact|about-us)(?:/|$)',path):return False
+    if re.search(r'/(?:freeform)/',path):return False
+    return True
 def build_row(title,url,published,lang,source,start,end):
     title=clean(title);url=canonical(url)
     p=publication(published)
-    if not url or not own(url,source) or not p or not start<=p[0]<=end or len(title)<15 or len(title)>1000: return None
+    if not article_url(url,source) or not p or not start<=p[0]<=end or len(title)<15 or len(title)>1000: return None
     if not english(title,lang) or not eligible(title,source): return None
     return [p[0],title,url,source['name'],p[1],category(title)]
 def xml_text(el,names):
@@ -154,7 +164,11 @@ def parse_html(body,url,source,start,end):
     # Potential recent article links: actually open article metadata, never date from crawl.
     for a in doc.xpath('//article//a[@href]|//h2//a[@href]|//h3//a[@href]'):
         u=canonical(a.get('href'),url);title=clean(' '.join(a.itertext()))
-        if u and own(u,source) and len(title)>20 and eligible(title,source) and u!=url and u not in candidates:
+        if article_url(u,source) and len(title)>20 and eligible(title,source) and u!=url and u not in candidates:
+            candidates.append(u)
+    for a in doc.xpath('//a[@href]'):
+        u=canonical(a.get('href'),url);title=clean(' '.join(a.itertext()))
+        if article_url(u,source) and u not in candidates and len(title)>25 and eligible(title,source) and re.search(r'(?:/news/|/media/|/press(?:-|/)|/articleshow/|/article/|/news-releases/|/2-1-)',urlparse(u).path,re.I):
             candidates.append(u)
     return rows,dated,list(dict.fromkeys(feeds)),candidates
 def fetch(url,timeout=10,headers=None):
@@ -218,7 +232,7 @@ def source_run(source,start,end,existing,api_key):
         except Exception as e:notes.append(f'{url}: {safe_error(e)}')
     known=set(existing)|{r[2] for r in rows};checked=0
     for u in dict.fromkeys(candidates):
-        if checked>=3 or time.monotonic()>=deadline: break
+        if checked>=5 or time.monotonic()>=deadline: break
         if u in known:continue
         known.add(u);checked+=1
         try:
@@ -271,7 +285,17 @@ def preserve_retry(old,start,end,stamp):
     state['pending']=pending;state['nextAction']='Review individual source routes, missing intervals and configured indexed search.'
     return mark+json.dumps(state,ensure_ascii=False,separators=(',',':'))
 def merge(snapshot,results,sources,stamp,start,end):
-    articles={r[2]:r for r in snapshot['articles']}
+    # Audit only pilot additions, preserving the imported historical baseline.
+    with gzip.open(ROOT/'data/seed.json.gz','rt',encoding='utf-8') as f:
+        baseline_urls={r[2] for r in json.load(f)['articles']}
+    source_by_name={s['name']:s for s in sources}
+    articles={}
+    retired=[]
+    for r in snapshot['articles']:
+        source=source_by_name.get(r[3])
+        if r[2] not in baseline_urls and source and (not eligible(r[1],source) or not article_url(r[2],source)):
+            retired.append(r[2]);continue
+        articles[r[2]]=r
     canonical_seen={canonical(r[2]) for r in articles.values()}
     old=snapshot['edition'];old_status={x[0]:x for x in old['sources']}
     added=0;fresh=False;next_rank=max((r[6].get('rank',0) for r in articles.values() if len(r)>6 and isinstance(r[6],dict)),default=0)+1
@@ -283,8 +307,8 @@ def merge(snapshot,results,sources,stamp,start,end):
         for r in rows:
             url=canonical(r[2])
             if not url or url in canonical_seen:continue
-            if source.get('peer') or PEERS.search(r[1]) or (REGULATORY.search(r[1]) and MATERIAL.search(r[1])):
-                r=r+[{'rank':next_rank,'reason':'Pilot rules: peer or potentially material UK/Norway development; editorial verification pending.'}];next_rank+=1
+            if source.get('peer') or PEERS.search(r[1]) or (PRIORITY.search(r[1]) and MATERIAL.search(r[1])):
+                r=r+[{'rank':next_rank,'reason':'Pilot rules: peer or potentially material energy development; editorial verification pending.'}];next_rank+=1
             articles[r[2]]=r;canonical_seen.add(url);added+=1
     all_rows=sorted(articles.values(),key=lambda r:(r[0],r[4] or '',r[2]),reverse=True)
     if fresh:
@@ -301,7 +325,18 @@ def merge(snapshot,results,sources,stamp,start,end):
             status=base[1];note=base[4]
         coverage.append([name,status,str(sum(e['start']<=r[0]<=e['end'] and r[3]==name for r in all_rows)),source['primary'],note])
     e['sources']=coverage
-    return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'freshEvidence':fresh,'status':'PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE','sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'routes':notes} for n,rows,st,notes,u in results}}}
+    if retired:e['retiredArchiveUrls']=list(dict.fromkeys([*e.get('retiredArchiveUrls',[]),*retired]))
+    e['coverageGroups']=[[u for u in group if u in articles] for group in e.get('coverageGroups',[]) if len([u for u in group if u in articles])>1]
+    groups=e['coverageGroups'];grouped={u for g in groups for u in g};title_groups={}
+    for r in all_rows:
+        if r[2] in grouped:continue
+        key=re.sub(r'\W+',' ',r[1].casefold()).strip()
+        if len(key)>35:title_groups.setdefault(key,[]).append(r)
+    for rs in title_groups.values():
+        if len(rs)>1 and len({r[3] for r in rs})>1:
+            dates=[dt.date.fromisoformat(r[0]) for r in rs]
+            if (max(dates)-min(dates)).days<=3:groups.append([r[2] for r in rs])
+    return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'removedIneligiblePilotRows':len(retired),'freshEvidence':fresh,'status':'PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE','sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'routes':notes} for n,rows,st,notes,u in results}}}
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['all','priority'],default='all');ap.add_argument('--output',type=Path,default=ROOT/'data');ap.add_argument('--seed-only',action='store_true'); args=ap.parse_args()
     sources=json.loads((ROOT/'sources.json').read_text(encoding='utf-8'));names=[s['name'] for s in sources]
