@@ -64,8 +64,14 @@ def publication(raw):
 def clean(v): return re.sub(r'\s+',' ',html.unescape(str(v or ''))).strip()
 def english(title,lang=''):
     if lang and not re.match(r'^en(?:[-_]|$)',lang,re.I): return False
+    declared_english=bool(lang and re.match(r'^en(?:[-_]|$)',lang,re.I))
+    # Publisher-declared English plus independent English wording is stronger than
+    # a short-name-heavy headline's probabilistic language classification.
+    english_words=re.findall(r'\b(?:the|a|an|and|with|for|from|will|has|is|its|to|of|launches|announces|approves|signs|starts|secures|expands|increases|completes|awards|builds|reaches|acquires)\b',title,re.I)
+    if declared_english and len(english_words)>=2 and not re.search(r'[\u0400-\u04ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff]',title):
+        return True
     if detect:
-        try: return detect(title)=='en' or bool(lang and re.match(r'^en(?:[-_]|$)',lang,re.I) and len(title.split())<7)
+        try: return detect(title)=='en' or bool(declared_english and len(title.split())<7)
         except Exception: return False
     return bool(lang and re.match(r'^en(?:[-_]|$)',lang,re.I))
 def eligible(title,source):
@@ -522,6 +528,7 @@ def main():
         api_key=os.environ.get('BRAVE_SEARCH_API_KEY','')
         search_sources,search_state=allocate_search(selected,snapshot.get('retrievalState'),day,bool(api_key))
         results=[]
+        if detect:detect('This English sentence initializes the language recognition model.')
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             jobs={pool.submit(source_run,s,start,end,existing,api_key if s['name'] in search_sources else '',bool(api_key)):s for s in selected}
             for future in concurrent.futures.as_completed(jobs):
