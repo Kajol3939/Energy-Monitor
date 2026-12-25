@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sha256": "7b2a2eb9338df9c8a18690981065e1bd5c132b6865b493869ad964e3d45b1e16",
+  "sha256": "c4644ad1df5d4f514236402b3b5706f613378fce08b17efc61e80e30e525efee",
   "encoding": "gzip+base64",
   "parts": [
     "part-000.b64",
@@ -12,7 +12,7 @@
     "part-006.b64",
     "part-007.b64"
   ],
-  "editionUpdatedAt": "2026-12-25T13:29:16Z",
-  "checkedAt": "2026-12-25T13:29:16Z",
-  "articleCount": 2969
+  "editionUpdatedAt": "2026-12-25T14:20:38Z",
+  "checkedAt": "2026-12-25T14:20:38Z",
+  "articleCount": 2973
 }
