@@ -155,13 +155,18 @@ def parse_html(body,url,source,start,end,article_only=False,audit=None):
     def record_cards():
         if audit is None:return
         card_dates=list(card_inventory.values())
+        # A generic homepage or program landing page can contain old news
+        # cards alongside navigation. Only a recognizable dedicated news
+        # listing may certify its dated inventory.
+        path=urlparse(url).path.lower()
+        dedicated=bool(re.search(r'(?:^|/)(?:news(?:room)?|press|media|latest|insights?|articlelist)(?:[-_/.]|$)',path))
         audit.update(kind='listing',entries=len(card_dates),
                      oldest=min(card_dates) if card_dates else None,
                      newest=max(card_dates) if card_dates else None,
                      chronological=all(a>=b for a,b in zip(card_dates,card_dates[1:])),
                      # Listing completeness also requires draining all eligible
                      # article candidates and discovery routes; evaluated below.
-                     complete=bool(len(card_dates)>=2 and min(card_dates)<start and
+                     complete=bool(dedicated and len(card_dates)>=2 and min(card_dates)<start and
                                    all(a>=b for a,b in zip(card_dates,card_dates[1:]))),
                      candidateUrls=list(dict.fromkeys(candidates)),datedUrls=list(card_inventory))
         if any(canonical(x.get('href'),url) not in feeds for x in doc.xpath('//a[@href and contains(concat(" ",normalize-space(@rel)," ")," next ")]|//link[@href and @rel="next"]')):
@@ -428,6 +433,7 @@ def source_run(source,start,end,existing,api_key,search_configured=False):
                 found,d,feeds,links=parse_html(body,actual,source,start,end,audit=audit)
                 rows+=found;dates+=d;routes+=feeds;candidates+=links
                 notes.append(f'Listing {url}: {len(found)} eligible dated records; {len(links)} candidate links; {len(feeds)} discovered feed routes.')
+                if not audit.get('complete'):notes.append(f'Listing inventory {url}: no certified dedicated, chronological dated listing reaching before the requested start.')
             resolved.update(r[2] for r in found)
             # Publication evidence for filtered or already known dated cards is
             # separate from whether they pass the editorial selection rules.
@@ -498,7 +504,7 @@ def source_run(source,start,end,existing,api_key,search_configured=False):
             notes.append('Other non-required routes or candidate checks remain incomplete; Checked applies only to the designated official inventory.')
     else:
         notes.append(f'Coverage: {status} — {len(route_failures)} failed route(s), {len(remaining_routes)} unvisited route(s), '
-                     f'{len(remaining_candidates)} unverified candidate(s); requested full inventory not certified.')
+                     f'{len(remaining_candidates)} unverified candidate(s), {sum(not a.get("complete") for a in route_audits.values())} uncertified inventory route(s); requested full inventory not certified.')
         if not partial and route_audits:notes.append('A publisher page opened, but usable dated inventory could not be verified; this does not mean no news.')
     notes.append(f'Retrieval: {len(seen)} route attempts; {checked} article checks; {len(unique)} distinct eligible records.')
     return source['name'],list(unique.values()),status,notes,usable

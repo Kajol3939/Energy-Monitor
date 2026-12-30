@@ -76,6 +76,11 @@ class CoverageTests(unittest.TestCase):
         with patch('collector.fetch',side_effect=fetch):
             r=c.source_run(s,START,END,set(),'')
         self.assertEqual(r[2],'Limited')
+    def test_generic_homepage_cannot_certify_news_inventory(self):
+        s={**S,'primary':'https://example.com/'}
+        body=b'<html lang="en"><article><time datetime="2026-12-22"></time><a href="/news/one">Company expands a major offshore wind project</a></article><article><time datetime="2026-12-16"></time><a href="/news/two">Company approves a major offshore wind project</a></article></html>'
+        self.assertEqual(run(body,s)[2],'Limited')
+        self.assertEqual(run(body,{**S,'primary':'https://example.com/news/'})[2],'Checked')
     def test_undated_eligible_candidate_cannot_certify_listing(self):
         s={**S,'primary':'https://example.com/news/'}
         body=b'<html lang="en"><article><time datetime="2026-12-22"></time><a href="/news/one">Company expands a major offshore wind project</a></article><article><time datetime="2026-12-16"></time><a href="/news/two">Company approves a major offshore wind project</a></article><h2><a href="/news/three">Company announces a major offshore wind project</a></h2></html>'
