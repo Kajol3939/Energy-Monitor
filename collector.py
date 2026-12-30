@@ -108,20 +108,37 @@ def xml_text(el,names):
             v=clean(''.join(x.itertext()))
             if v:return v
     return ''
-def parse_feed(body,url,source,start,end):
+def parse_feed(body,url,source,start,end,audit=None):
     try: tree=etree.fromstring(body,parser=etree.XMLParser(resolve_entities=False,no_network=True,recover=False))
     except (etree.XMLSyntaxError,ValueError): return None
     if etree.QName(tree).localname.lower() not in {'rss','feed','rdf'}: return None
     lang=tree.get('{http://www.w3.org/XML/1998/namespace}lang','') or xml_text(tree.find('channel') if tree.find('channel') is not None else tree,['language'])
-    rows=[]; dated=[]
+    rows=[]; dated=[]; entries=[]; invalid=0
     for el in tree.xpath('//*[local-name()="item" or local-name()="entry"]'):
         title=xml_text(el,['title']); pub=xml_text(el,['pubDate','published','date'])
         p=publication(pub)
         links=el.xpath('./*[local-name()="link"]')
         target=next((x.get('href') or clean(''.join(x.itertext())) for x in links if x.get('rel','alternate')=='alternate'), '')
-        if p and article_url(canonical(target,url),source,strict=True):dated.append(p[0])
+        target_url=canonical(target,url) if target else None
+        if p and title and article_url(target_url,source,strict=True):
+            dated.append(p[0]);entries.append((target_url,p[0]))
+        else:invalid+=1
         row=build_row(title,canonical(target,url),pub,el.get('{http://www.w3.org/XML/1998/namespace}lang',lang),source,start,end)
         if row: rows.append(row)
+    if audit is not None:
+        # A successful HTTP response (or an empty/truncated feed) is not proof of
+        # the requested inventory. Require dated, attributable entries and a
+        # chronological feed that reaches strictly before the inclusive start.
+        ordered=all(a[1]>=b[1] for a,b in zip(entries,entries[1:]))
+        next_links=[]
+        for link in tree.xpath('//*[local-name()="link" and @rel="next"]'):
+            u=canonical(link.get('href') or clean(''.join(link.itertext())),url)
+            if u and own(u,source) and u!=url:next_links.append(u)
+        audit.update(kind='feed',entries=len(entries),invalid=invalid,
+                     oldest=min(dated) if dated else None,newest=max(dated) if dated else None,
+                     complete=bool(entries and not invalid and ordered and min(dated)<start),
+                     chronological=ordered,nextRoutes=list(dict.fromkeys(next_links)),
+                     datedUrls=[x[0] for x in entries])
     return rows,dated
 def graph(obj):
     if isinstance(obj,list):
@@ -130,11 +147,25 @@ def graph(obj):
         yield obj
         for key in ['@graph','itemListElement','item','mainEntity','hasPart']:
             if key in obj: yield from graph(obj[key])
-def parse_html(body,url,source,start,end,article_only=False):
+def parse_html(body,url,source,start,end,article_only=False,audit=None):
     try: doc=lh.fromstring(body)
     except (etree.ParserError,ValueError): return [],[],[],[]
     lang=doc.get('lang','') or ''
-    rows=[];dated=[];feeds=[];candidates=[]
+    rows=[];dated=[];feeds=[];candidates=[];card_inventory={}
+    def record_cards():
+        if audit is None:return
+        card_dates=list(card_inventory.values())
+        audit.update(kind='listing',entries=len(card_dates),
+                     oldest=min(card_dates) if card_dates else None,
+                     newest=max(card_dates) if card_dates else None,
+                     chronological=all(a>=b for a,b in zip(card_dates,card_dates[1:])),
+                     # Listing completeness also requires draining all eligible
+                     # article candidates and discovery routes; evaluated below.
+                     complete=bool(len(card_dates)>=2 and min(card_dates)<start and
+                                   all(a>=b for a,b in zip(card_dates,card_dates[1:]))),
+                     candidateUrls=list(dict.fromkeys(candidates)),datedUrls=list(card_inventory))
+        if any(canonical(x.get('href'),url) not in feeds for x in doc.xpath('//a[@href and contains(concat(" ",normalize-space(@rel)," ")," next ")]|//link[@href and @rel="next"]')):
+            audit['complete']=False
     priority=is_priority(source)
     target_page=canonical(next(iter(doc.xpath('//link[@rel="canonical"]/@href')),url),url)
     def same_article(u):
@@ -197,18 +228,22 @@ def parse_html(body,url,source,start,end,article_only=False):
                 stamp=next(iter(stamps))
             else:stamp=permalink_date(target_page,source) if not stamps else ''
             r=build_row(headline,target_page,stamp,lang,source,start,end)
-            if r:rows.append(r);dated.append(r[0])
+            if stamp and publication(stamp):dated.append(publication(stamp)[0])
+            if r:rows.append(r)
         if article_only:return rows,dated,[],[]
         # Find the nearest single-article container for visible dates, including newsroom cards.
         # Grouping a page of articles into one date would introduce false publication dates.
         anchors={}
         for a in doc.xpath('//a[@href]'):
             u=canonical(a.get('href'),url);title=clean(' '.join(a.itertext()))
-            if not accepted_url(u) or not 15<=len(title)<=300 or not eligible(title,source):continue
+            if not accepted_url(u) or not 15<=len(title)<=300:continue
             if u==canonical(url):continue
             if u not in anchors or len(title)>len(anchors[u][0]):anchors[u]=(title,a)
         for u,(title,a) in anchors.items():
-            candidates.append(u)
+            # Inspect dates before applying editorial criteria. Non-energy
+            # articles may demonstrate that a channel was successfully searched.
+            relevant=eligible(title,source)
+            if relevant:candidates.append(u)
             stamp=''
             node=a
             for _ in range(5):
@@ -229,11 +264,12 @@ def parse_html(body,url,source,start,end,article_only=False):
                 node=node.getparent()
             stamp=stamp or permalink_date(u,source)
             if stamp:
-                dated.append(stamp)
+                dated.append(stamp);card_inventory[u]=stamp
                 r=build_row(title,u,stamp,lang,source,start,end)
                 if r:rows.append(r)
         # Dedup exact URLs; priority date-bearing newer records first.
         candidates=sorted(dict.fromkeys(candidates),key=lambda u:candidate_order(u,source),reverse=True)
+        record_cards()
         return list({r[2]:r for r in rows}.values()),dated,list(dict.fromkeys(feeds)),candidates
     if article_only:return rows,dated,[],[]
     for block in doc.xpath('//article|//li[.//time[@datetime]]'):
@@ -244,6 +280,8 @@ def parse_html(body,url,source,start,end,article_only=False):
         links=block.xpath('.//h1//a[@href]|.//h2//a[@href]|.//h3//a[@href]|.//h4//a[@href]') or block.xpath('.//a[@href]')
         for a in links[:3]:
             target=canonical(a.get('href'),url);title=clean(' '.join(a.itertext()))
+            if p and title and article_url(target,source,strict=True):
+                card_inventory.setdefault(target,p[0])
             row=build_row(title,target,stamp,lang,source,start,end)
             if row:rows.append(row);break
     # Potential recent article links: actually open article metadata, never date from crawl.
@@ -255,6 +293,7 @@ def parse_html(body,url,source,start,end,article_only=False):
         u=canonical(a.get('href'),url);title=clean(' '.join(a.itertext()))
         if article_url(u,source) and u not in candidates and len(title)>25 and eligible(title,source) and re.search(r'(?:/news/|/media/|/press(?:-|/)|/articleshow/|/article/|/news-releases/|/2-1-)',urlparse(u).path,re.I):
             candidates.append(u)
+    record_cards()
     return rows,dated,list(dict.fromkeys(feeds)),candidates
 def fetch(url,timeout=10,headers=None):
     req=Request(url,headers={'User-Agent':USER_AGENT,'Accept':'application/rss+xml,application/atom+xml,text/html,application/json,*/*',**(headers or {})})
@@ -303,7 +342,8 @@ def public_index_fallback(results,sources,start,end,existing):
     selected=[s for s in sources if s['name'] in CORE_NEWS]
     if not selected:return results
     by_name={x[0]:x for x in results}
-    selected=[s for s in selected if s['name'] in by_name]
+    selected=[s for s in selected if s['name'] in by_name and by_name[s['name']][2]!='Checked']
+    if not selected:return results
     domains=sorted({host(s['primary']) for s in selected})
     query='('+' OR '.join('domain:'+d for d in domains)+') (energy OR oil OR gas OR LNG OR power OR wind OR solar OR drilling OR hydrogen) sourcelang:english'
     args=urlencode({'query':query,'mode':'artlist','format':'json','maxrecords':150,'timespan':'1week','sort':'datedesc'})
@@ -352,57 +392,115 @@ def safe_error(e):
     if isinstance(e,URLError):return 'network error: '+str(e.reason)[:120]
     return type(e).__name__+': '+str(e)[:120]
 def source_run(source,start,end,existing,api_key,search_configured=False):
-    rows=[];dates=[];notes=[];seen=set();candidates=[];routes=[source['primary'],*source.get('alternatives',[])]
+    rows=[];dates=[];notes=[];seen=set();candidates=[]
+    routes=list(dict.fromkeys([source['primary'],*source.get('alternatives',[])]))
+    # Configured official inventories explicitly define equivalent/authoritative
+    # channels. A blocked alternate homepage does not invalidate a complete
+    # public inventory, but a failed required inventory always leaves a gap.
+    inventory=source.get('coverage_inventory',[])
+    routes=list(dict.fromkeys([*inventory,*routes]))
     primary=is_priority(source)
     deadline=time.monotonic()+(100 if primary else 65)
     direct_deadline=deadline-(20 if api_key else 0)
     route_cap=12 if primary else 5
     metadata_cap=16 if primary else 5
-    blocked_hosts=set()
+    blocked_hosts=set();route_audits={};route_failures=set();resolved=set(existing)
     while routes and len(seen)<route_cap and time.monotonic()<direct_deadline:
         url=routes.pop(0)
         if url in seen:continue
         seen.add(url)
-        if host(url) in blocked_hosts:continue
+        if host(url) in blocked_hosts:
+            route_failures.add(url);notes.append(f'{url}: deferred after HTTP 429 on publisher.');continue
         try:
             body,actual=fetch(url,timeout=8)
             if not own(actual,source): raise ValueError('redirect outside configured publisher')
-            parsed=parse_feed(body,actual,source,start,end)
+            audit={}
+            parsed=parse_feed(body,actual,source,start,end,audit=audit)
             if parsed is not None:
-                found,d=parsed;rows+=found;dates+=d;notes.append(f'Feed {url}: {len(found)} eligible; dated inventory {min(d) if d else "none"}–{max(d) if d else "none"}.')
+                found,d=parsed;rows+=found;dates+=d
+                # A complete chronological feed already reaches before the
+                # window; following older pages is unnecessary for this check.
+                if not audit['complete']:routes+=audit['nextRoutes']
+                notes.append(f'Feed {url}: {len(found)} eligible; dated inventory {min(d) if d else "none"}–{max(d) if d else "none"}; {audit["entries"]} dated item(s), {audit["invalid"]} unverified.')
+                if not audit['complete']:
+                    notes.append(f'Feed inventory {url}: requested window not certified (missing dates/links, nonchronological order, empty or insufficient history).')
             else:
-                found,d,feeds,links=parse_html(body,actual,source,start,end)
+                found,d,feeds,links=parse_html(body,actual,source,start,end,audit=audit)
                 rows+=found;dates+=d;routes+=feeds;candidates+=links
                 notes.append(f'Listing {url}: {len(found)} eligible dated records; {len(links)} candidate links; {len(feeds)} discovered feed routes.')
+            resolved.update(r[2] for r in found)
+            # Publication evidence for filtered or already known dated cards is
+            # separate from whether they pass the editorial selection rules.
+            resolved.update(audit.get('datedUrls',[]))
+            route_audits[url]=audit
         except Exception as e:
-            notes.append(f'{url}: {safe_error(e)}')
+            route_failures.add(url);notes.append(f'{url}: {safe_error(e)}')
             if isinstance(e,HTTPError) and e.code==429:blocked_hosts.add(host(url))
     known=set(existing)|{r[2] for r in rows};checked=0
     ordered=list(dict.fromkeys(candidates))
     if primary:ordered.sort(key=lambda u:candidate_order(u,source),reverse=True)
     for u in ordered:
         if checked>=metadata_cap or time.monotonic()>=direct_deadline: break
-        if u in known or host(u) in blocked_hosts:continue
+        if u in known or u in resolved or host(u) in blocked_hosts:continue
         known_date=candidate_order(u,source)
-        if primary and known_date and known_date<start:continue
+        if primary and known_date and known_date<start:
+            # Only recognized publication-bearing permalinks can certify a
+            # skipped date; the candidate ordering heuristic cannot.
+            if permalink_date(u,source):resolved.add(u)
+            continue
         known.add(u);checked+=1
         try:
-            b,actual=fetch(u,timeout=6); rr,dd,_,_=parse_html(b,actual,source,start,end,article_only=True); rows+=rr;dates+=dd
-            notes.append(f'Metadata {u}: {len(rr)} eligible.')
+            b,actual=fetch(u,timeout=6)
+            if not own(actual,source):raise ValueError('redirect outside configured publisher')
+            rr,dd,_,_=parse_html(b,actual,source,start,end,article_only=True); rows+=rr;dates+=dd
+            if dd:resolved.add(u)
+            notes.append(f'Metadata {u}: {len(rr)} eligible; {"publication evidence found" if dd else "publication evidence unverified"}.')
         except Exception as e:
             notes.append(f'Metadata {u}: {safe_error(e)}')
             if isinstance(e,HTTPError) and e.code==429:blocked_hosts.add(host(u))
-    if api_key and time.monotonic()<deadline:
-        found,n=search_fallback(source,start,end,api_key,known);rows+=found;notes+=n
-    elif api_key:notes.append('Indexed fallback not executed: source time budget exhausted.')
-    elif search_configured:notes.append('Indexed fallback deferred: rotating priority request budget.')
-    else:notes.append('Indexed news API not configured (BRAVE_SEARCH_API_KEY); fallback remains outstanding.')
-
+    remaining_routes=set(routes)-seen
+    remaining_candidates=set(candidates)-resolved
+    # An official complete feed set may certify its declared scope even if a
+    # redundant listing is inaccessible. All designated feeds must pass.
+    if inventory:
+        complete=all(route_audits.get(u,{}).get('kind')=='feed' and route_audits[u].get('complete') for u in inventory)
+        inventory_urls={u for route in inventory for u in route_audits.get(route,{}).get('datedUrls',[])}
+        # A dated in-scope story outside an alleged authoritative feed refutes
+        # coverage. Use publisher identity to account for equivalent permalinks.
+        inventory_ids={identity(r) for r in rows if r[2] in inventory_urls}
+        if any(r[2] not in inventory_urls and identity(r) not in inventory_ids for r in rows):
+            complete=False
+            notes.append('Official feed inventory did not include all dated eligible records found on alternative routes.')
+        scope='configured official feed inventory'
+    else:
+        complete=bool(route_audits and not route_failures and not remaining_routes and not remaining_candidates and
+                      all(a.get('complete') for a in route_audits.values()))
+        scope='configured and discovered dated inventory'
+    if not complete:
+        if api_key and time.monotonic()<deadline:
+            found,n=search_fallback(source,start,end,api_key,known);rows+=found;notes+=n
+        elif api_key:notes.append('Indexed fallback not executed: source time budget exhausted.')
+        elif search_configured:notes.append('Indexed fallback deferred: rotating priority request budget.')
+        else:notes.append('Optional indexed search API not configured; direct coverage remains incomplete.')
     unique={r[2]:r for r in rows}
-    # Partial generic extraction is not proof of a complete publisher inventory.
-    usable=bool(unique) or any(start<=d<=end for d in dates)
-    status='Limited' if usable or dates else 'Unavailable'
-    notes.append(f'Retrieval: {len(seen)} route attempts; {checked} article checks; {len(unique)} distinct eligible records. Full inventory and gap reconciliation not certified.')
+    # Every complete check is fresh evidence, including a verified quiet window.
+    usable=complete or bool(unique) or any(start<=d<=end for d in dates)
+    # A readable feed or dated publication inventory is partial evidence even
+    # when the requested window contains no eligible stories.
+    partial=bool(dates or unique or any(a.get('kind')=='feed' for a in route_audits.values()))
+    status='Checked' if complete else 'Limited' if partial else 'Unavailable'
+    eligible_new=sum(u not in existing for u in unique)
+    if complete:
+        notes.append(f'Coverage: Checked — {scope} covered {start}–{end}. '
+                     f'{eligible_new} previously unseen eligible URL(s); '
+                     + ('no new eligible headlines at discovery.' if not eligible_new else 'new eligible headlines found.'))
+        if route_failures or remaining_routes or remaining_candidates:
+            notes.append('Other non-required routes or candidate checks remain incomplete; Checked applies only to the designated official inventory.')
+    else:
+        notes.append(f'Coverage: {status} — {len(route_failures)} failed route(s), {len(remaining_routes)} unvisited route(s), '
+                     f'{len(remaining_candidates)} unverified candidate(s); requested full inventory not certified.')
+        if not partial and route_audits:notes.append('A publisher page opened, but usable dated inventory could not be verified; this does not mean no news.')
+    notes.append(f'Retrieval: {len(seen)} route attempts; {checked} article checks; {len(unique)} distinct eligible records.')
     return source['name'],list(unique.values()),status,notes,usable
 def load_snapshot(path):
     if path.exists():return json.loads(path.read_text(encoding='utf-8'))
@@ -441,14 +539,28 @@ def atomic(path,data):
 def write_csv(path,headers,rows):
     import io
     buf=io.StringIO(newline='');w=csv.writer(buf);w.writerow(headers);w.writerows(rows);atomic(path,buf.getvalue().encode('utf-8-sig'))
-def preserve_retry(old,start,end,stamp):
+def preserve_retry(old,start,end,stamp,checked=False):
     mark='RETRY_STATE='
     previous=old.rsplit(mark,1)[-1] if mark in old else ''
     try: state,_=json.JSONDecoder().raw_decode(previous)
     except (ValueError,TypeError):state={'lastSuccessfulDiscoveryAt':None,'pending':[],'nextAction':''}
     pending=state.get('pending',[])
     if not isinstance(pending,list):pending=[]
-    existing=next((x for x in pending if x.get('route')=='pilot full-inventory reconciliation'),None)
+    if checked:
+        state['lastSuccessfulDiscoveryAt']=stamp
+        # Resolve only the certified current window, not a historical gap or
+        # a distinct external-access obligation.
+        kept=[]
+        for x in pending:
+            if not isinstance(x,dict):continue
+            if x.get('route')!='pilot full-inventory reconciliation' or not x.get('from') or not x.get('to') or x['to']<start or x['from']>end:
+                kept.append(x);continue
+            if x['from']<start:kept.append({**x,'to':(dt.date.fromisoformat(start)-dt.timedelta(days=1)).isoformat()})
+            if x['to']>end:kept.append({**x,'from':(dt.date.fromisoformat(end)+dt.timedelta(days=1)).isoformat()})
+        state['pending']=kept
+        state['nextAction']='Review outstanding historical or separate-route gaps.' if kept else 'No pending certified-scope reconciliation.'
+        return mark+json.dumps(state,ensure_ascii=False,separators=(',',':'))
+    existing=next((x for x in pending if isinstance(x,dict) and x.get('route')=='pilot full-inventory reconciliation'),None)
     if existing:
         existing['from']=min(existing.get('from',start),start);existing['to']=max(existing.get('to',end),end);existing['attempts']=int(existing.get('attempts',0))+1;existing['lastAttemptAt']=stamp
     else:pending.append({'from':start,'to':end,'route':'pilot full-inventory reconciliation','cause':'execution_backlog','attempts':1,'lastAttemptAt':stamp})
@@ -473,7 +585,7 @@ def merge(snapshot,results,sources,stamp,start,end):
     for source in sources:
         name=source['name']
         if name not in resultmap:continue
-        _,rows,status,notes,usable=resultmap[name];fresh|=usable
+        _,rows,status,notes,usable=resultmap[name];fresh|=usable or status=='Checked'
         for r in rows:
             url=canonical(r[2])
             if not url or url in canonical_seen:continue
@@ -483,22 +595,27 @@ def merge(snapshot,results,sources,stamp,start,end):
     distinct,alias_map=consolidate(list(articles.values()),old.get('articleAliases',{}),baseline_urls,{r[2] for r in snapshot['articles']})
     suppressed=len(articles)-len(distinct)
     existing_urls={r[2] for r in snapshot['articles']}
-    added=sum(r[2] not in existing_urls for r in distinct)
+    added_by_source=Counter(r[3] for r in distinct if r[2] not in existing_urls)
+    added=sum(added_by_source.values())
     all_rows=sorted(distinct,key=lambda r:(r[0],r[4] or '',r[2]),reverse=True)
     if fresh:
         e={**old,'updatedAt':stamp,'start':start,'end':end,'additionalHeadlines':sum(start<=r[0]<=end and r[3] not in old_status for r in all_rows)}
     else:
         e=dict(old)
+    outcomes=dict(old.get('sourceOutcomes',{}))
     for source in sources:
         name=source['name'];base=old_status[name]
         if name in resultmap:
             _,rows,status,notes,_=resultmap[name]
-            prior=base[4];retry=preserve_retry(prior,start,end,stamp)
-            note=f'Actual pilot check {stamp}; requested {start}–{end}. '+ ' | '.join(notes)+'\n'+retry
+            prior=base[4];retry=preserve_retry(prior,start,end,stamp,checked=status=='Checked')
+            outcomes[name]={'status':status,'checkedAt':stamp,'start':start,'end':end,
+                            'verifiedCandidates':len(rows),'newArticles':added_by_source[name]}
+            note=f'Actual pilot check {stamp}; requested {start}–{end}. New articles added after deduplication: {added_by_source[name]}. '+ ' | '.join(notes)+'\n'+retry
         else:
             status=base[1];note=base[4]
         coverage.append([name,status,str(sum(e['start']<=r[0]<=e['end'] and r[3]==name for r in all_rows)),source['primary'],note])
     e['sources']=coverage
+    e['sourceOutcomes']=outcomes
     if retired:e['retiredArchiveUrls']=list(dict.fromkeys([*e.get('retiredArchiveUrls',[]),*retired]))
     e['articleAliases']=alias_map
     e['articleIdentityVersion']=IDENTITY_VERSION
@@ -515,7 +632,7 @@ def merge(snapshot,results,sources,stamp,start,end):
     e['coverageGroups']=group_archive(all_rows,e,load_rules())
     e['groupingVersion']=GROUPING_VERSION
     e['groupedAt']=stamp
-    return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'removedIneligiblePilotRows':len(retired),'duplicateArticleRowsConsolidated':suppressed,'freshEvidence':fresh,'status':'PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE','sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'routes':notes} for n,rows,st,notes,u in results}}}
+    return {'schemaVersion':1,'articles':all_rows,'edition':e,'provenance':snapshot.get('provenance',{}),'run':{'checkedAt':stamp,'requestedStart':start,'requestedEnd':end,'attempted':len(results),'added':added,'removedIneligiblePilotRows':len(retired),'duplicateArticleRowsConsolidated':suppressed,'freshEvidence':fresh,'status':('SUCCESS — CHECKED' if added else 'SUCCESS — CHECKED, NO NEW ARTICLES') if len(results)==len(sources) and all(x[2]=='Checked' for x in results) else ('PILOT — LIMITED COVERAGE' if fresh else 'PILOT — NO VERIFIED FRESH EVIDENCE'),'sourceChecks':{n:{'status':st,'verifiedCandidates':len(rows),'newArticles':added_by_source[n],'routes':notes} for n,rows,st,notes,u in results}}}
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--mode',choices=['all','priority'],default='all');ap.add_argument('--output',type=Path,default=ROOT/'data');ap.add_argument('--seed-only',action='store_true'); args=ap.parse_args()
     sources=json.loads((ROOT/'sources.json').read_text(encoding='utf-8'));names=[s['name'] for s in sources]

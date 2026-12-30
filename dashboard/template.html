@@ -860,8 +860,14 @@ function renderEditionCoverage() {
   for (const [publisher,status,count,url,notes] of sources) {
     const detail = node("details","coverage-source");
     const summary = node("summary",null,publisher);
-    summary.append(node("span","coverage-status"," · " + status + " · " +
-      count + (count === "1" ? " headline" : " headlines")));
+    const outcome = editionCoverage.sourceOutcomes?.[publisher];
+    const checkedQuiet = status === "Checked" && outcome?.status === "Checked" && outcome.newArticles === 0;
+    const label = checkedQuiet ? "Checked — no new articles" : status;
+    summary.append(node("span","coverage-status"," · " + label + " · " +
+      count + (count === "1" ? " headline in window" : " headlines in window")));
+    if (outcome && Number.isInteger(outcome.newArticles)) {
+      summary.append(node("span","coverage-status"," · " + outcome.newArticles + " new in last check"));
+    }
     const link = node("a",null,"Open publisher listing");
     link.href = url;
     link.target = "_blank";

@@ -105,6 +105,9 @@
     "alternatives": [
       "https://www.renews.biz/feed/",
       "https://renews.biz/feed/"
+    ],
+    "coverage_inventory": [
+      "https://renews.biz/feed/"
     ]
   },
   {
@@ -165,6 +168,12 @@
       "https://www.sodir.no/en/whats-new/news/rss/general-news/",
       "https://www.sodir.no/en/whats-new/news/",
       "https://www.sodir.no/en/whats-new/news/rss/"
+    ],
+    "coverage_inventory": [
+      "https://www.sodir.no/en/whats-new/news/rss/exploration-drilling-results/",
+      "https://www.sodir.no/en/whats-new/news/rss/drilling-permits/",
+      "https://www.sodir.no/en/whats-new/news/rss/production-figures/",
+      "https://www.sodir.no/en/whats-new/news/rss/general-news/"
     ]
   },
   {
